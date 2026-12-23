@@ -1,0 +1,11 @@
+title: "R4 · Neural embeddings (nomic-embed-text via Ollama) vs LSA (real report)"
+question: "Does a neural embedding model beat offline LSA for dense and hybrid retrieval?"
+gold: real_ai_index_v1
+split: all
+baseline: "method=dense | embedding=lsa"
+metrics: [hit@3, mrr]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, generation.abstain_threshold: 0.0, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.k: 3}
+grid:
+  retrieval.method: [dense, hybrid_rrf, hybrid_weighted, mmr]
+  retrieval.embedding: ["lsa", "ollama:nomic-embed-text:latest"]

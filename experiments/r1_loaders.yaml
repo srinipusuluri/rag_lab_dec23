@@ -1,0 +1,10 @@
+title: "R1 · PDF parsers on the real AI Index chapter"
+question: "How much does the PDF parser change retrieval on a 60-page real report with charts and tables?"
+gold: real_ai_index_v1
+split: all
+baseline: "loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_page"
+metrics: [hit@3, mrr]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], generation.abstain_threshold: 0.0, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.method: bm25, retrieval.k: 3}
+grid:
+  loader: ["up_ai_index_2026_ch4_pdf|pdf_pypdf_page", "up_ai_index_2026_ch4_pdf|pdf_pypdf_layout", "up_ai_index_2026_ch4_pdf|pdf_pdfminer", "up_ai_index_2026_ch4_pdf|pdf_pdfplumber_font"]

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG Lab — Architecture</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2030;--mut:#5d6578;--line:#dde1ea;--a:#3b6df0;--b:#1a9d55;--c:#d9822b;--d:#8a4fd6}
+@media(prefers-color-scheme:dark){:root{--bg:#12141b;--card:#1b1e28;--ink:#e6e8ef;--mut:#9aa1b4;--line:#2d3240;--a:#7a9cff;--b:#4cc58a;--c:#f0a45d;--d:#b78cf0}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}h1{font-size:30px;margin:0 0 4px}h2{margin:38px 0 10px;font-size:21px;border-bottom:2px solid var(--line);padding-bottom:6px}h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--mut)}nav{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;font-size:14px}nav a{color:var(--a);text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.layers{display:grid;gap:10px}.layer{border-radius:12px;padding:12px 14px;color:#fff}.layer b{display:block;font-size:14px;letter-spacing:.3px}.layer span{font-size:13px;opacity:.95}
+.l1{background:var(--a)}.l2{background:#5b7be8}.l3{background:var(--b)}.l4{background:var(--c)}.l5{background:var(--d)}
+.boxes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.box{background:#ffffff26;border:1px solid #ffffff55;border-radius:8px;padding:4px 9px;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+code,pre{font:12.5px ui-monospace,Menlo,monospace}code{background:var(--bg);padding:1px 5px;border-radius:4px}pre{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:8px;overflow:auto}
+.flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:10px 0}.step{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--a);border-radius:8px;padding:8px;font-size:13px}.step b{display:block}.arrow{align-self:center;color:var(--mut)}
+.s2{border-top-color:var(--b)}.s3{border-top-color:var(--c)}.s4{border-top-color:var(--d)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+svg text{font:12px system-ui,sans-serif;fill:var(--ink)}
+</style></head><body><div class="wrap">
+<h1>🦉 RAG Lab — Architecture</h1>
+<div class="sub">An offline-first, reproducible testbed for studying how parsers, chunking, retrieval, sampling and memory change RAG behaviour.</div>
+<nav><a href="product.html">Product overview</a><a href="whitepaper.html">Whitepaper</a><a href="#layers">Layers</a><a href="#flow">Request flow</a><a href="#modules">Modules</a><a href="#memory">Memory graph</a><a href="#evals">Eval pipeline</a><a href="#api">API</a><a href="#decisions">Design decisions</a></nav>
+
+<h2 id="layers">1 · System layers</h2>
+<div class="layers">
+ <div class="layer l1"><b>UI — React + TypeScript + Vite (port 5173, proxies /api)</b><span>Chatbot/Memory/Evals tabs plus in-app document tabs (Architecture, Code, Product, What is RAG, whitepapers); plain CSS, recharts, mermaid for the LangGraph view; hover popovers explain every hyperparameter value; retrieved chunks show matched words highlighted and, for real LLMs that return log-probabilities, per-token probabilities</span>
+  <div class="boxes"><span class="box">Tab 1 · Chatbot, Parser inspector, Compare</span><span class="box">Tab 2 · Memory, Graph, State, Demo matrix</span><span class="box">Tab 3 · Gold set, Sweeps, Leaderboard, Significance</span></div></div>
+ <div class="layer l2"><b>API — FastAPI (port 18432)</b><span>Pydantic schemas are the contract; <code>RagConfig</code> is the single object that every experiment varies</span>
+  <div class="boxes"><span class="box">/api/catalog /documents /parse /chunk</span><span class="box">/api/chat /compare</span><span class="box">/api/memory/*</span><span class="box">/api/evals/*</span></div></div>
+ <div class="layer l3"><b>RAG pipeline — <code>pipeline.run_rag(question, RagConfig)</code></b><span>load → chunk → index → retrieve → generate, per-stage timings, cached parse/chunk/index</span>
+  <div class="boxes"><span class="box">17 loaders</span><span class="box">6 chunkers</span><span class="box">11 retrievers</span><span class="box">mock sampler / Ollama / Anthropic / Hugging Face</span><span class="box">session key store (memory only)</span></div></div>
+ <div class="layer l4"><b>Memory — LangGraph</b><span><code>StateGraph</code> + <code>InMemorySaver</code> (thread_id) + <code>InMemoryStore</code> (user namespace)</span>
+  <div class="boxes"><span class="box">none · window · buffer · summary · entity · semantic · combo</span></div></div>
+ <div class="layer l5"><b>Evals</b><span>Frozen gold set → metrics → bootstrap CIs → paired tests (Holm) → CSV / LaTeX / PNG / manifest</span>
+  <div class="boxes"><span class="box">gold_v1 (36)</span><span class="box">gold_sample_v2 (24)</span><span class="box">6 + 1 experiments</span></div></div>
+</div>
+
+<h2 id="flow">2 · Request flow for one chat turn</h2>
+<div class="flow">
+ <div class="step"><b>1 Registry</b>doc_id → file (sample PDF, generated formats, uploads)</div><div class="arrow">→</div>
+ <div class="step"><b>2 Loader</b>format-specific parser variant → Documents + metadata</div><div class="arrow">→</div>
+ <div class="step s2"><b>3 Chunker</b>fixed / recursive / sentence / section / semantic / parent-child</div><div class="arrow">→</div>
+ <div class="step s2"><b>4 Index</b>BM25 · TF-IDF · LSA "dense" (cached by content hash)</div><div class="arrow">→</div>
+ <div class="step s3"><b>5 Retrieve</b>bm25 · dense · RRF · weighted · hierarchical · MMR · multi-query · rerank · HyDE</div><div class="arrow">→</div>
+ <div class="step s4"><b>6 Generate</b>softmax(logit/T) → top-k → top-p → sample; abstain below threshold</div>
+</div>
+<p class="sub">The response carries everything the UI needs to <em>explain</em> itself: the score breakdown per chunk, the full sampling distribution (with which candidates were cut by top-k or top-p), dynamic hints (e.g. “chunk size larger than the corpus sections”), per-stage latency and a <code>config_hash</code>.</p>
+
+<h3>Offline-first design</h3>
+<div class="two"><div class="card"><b>Default: no network, no key</b><ul><li>Sparse: <code>rank_bm25</code></li><li>“Dense”: TF-IDF → TruncatedSVD (LSA), clearly labelled as LSA, not neural</li><li>LLM: extractive sentence sampler (<code>mock_llm</code>) that applies temperature / top-k / top-p to a sentence-level distribution</li></ul></div>
+<div class="card"><b>Selectable providers (LLM × embedding)</b><ul><li><b>Ollama (local)</b> — any installed chat model (<code>/api/chat</code>; temperature, top_p, top_k, seed are passed through) and embedding model (<code>/api/embed</code>, e.g. <code>nomic-embed-text</code>). Nothing leaves the machine.</li><li><b>Anthropic</b> — <code>claude-haiku-5-5</code>, <code>claude-sonnet-5-5</code>, <code>claude-opus-5-5</code>, <code>claude-fable-5-2</code> when <code>ANTHROPIC_API_KEY</code> is set. Anthropic has <b>no embedding model</b>, so embeddings are LSA or Ollama.</li><li><code>GET /api/models</code> lists what is installed/available; an unavailable choice returns HTTP 400 with the reason — it never silently falls back to the mock.</li></ul></div></div>
+
+<h2 id="modules">3 · Module map</h2>
+<table><thead><tr><th>Path</th><th>Responsibility</th><th>Key detail</th></tr></thead><tbody>
+<tr><td><code>backend/app/ingest/loaders.py</code></td><td>17 loader variants over pdf, docx, txt, html, csv, json</td><td>Each returns <code>{content, metadata}</code>; structure-aware variants attach <code>section</code>; failures become <code>warnings</code>, not 500s</td></tr>
+<tr><td><code>ingest/normalize.py</code></td><td>Normalisation for gold-span matching only</td><td>Retrieval never sees normalised text, so parser artefacts still hurt as they would in production</td></tr>
+<tr><td><code>chunking/chunkers.py</code></td><td>6 strategies; LangChain splitters for fixed/recursive</td><td>parent-child stores <code>parent_id</code> + <code>parent_text</code> for hierarchical retrieval</td></tr>
+<tr><td><code>retrieval/indexes.py</code></td><td>BM25, TF-IDF, LSA indexes</td><td>Light stemmer and hyphen joining so “sub-\nteam” and “sub-teams” match</td></tr>
+<tr><td><code>retrieval/fusion.py</code></td><td>RRF and min-max weighted fusion</td><td>RRF is rank-based (k=60); weighted uses α·dense + (1−α)·sparse</td></tr>
+<tr><td><code>retrieval/retrievers.py</code></td><td>11 retrieval methods (adds <code>rerank_llm</code>: an LLM grades the top candidates 0–10)</td><td>With a real LLM backend, multi_query / HyDE use LLM paraphrases and passages; offline they are labelled approximations in the UI</td></tr>
+<tr><td><code>generation/mock_llm.py</code></td><td>Sentence-level sampler with trace</td><td>Deterministic given seed ⊕ crc32(question); illustrative, not a language model</td></tr>
+<tr><td><code>generation/anthropic_llm.py</code></td><td>Optional real LLM, judge, rewriters</td><td>Usage + cost recorded per call</td></tr>
+<tr><td><code>memory/graph.py, memories.py</code></td><td>LangGraph app + memory strategies</td><td>Deterministic coreference rewriter: ordinals, pronouns, ellipsis, “my team”</td></tr>
+<tr><td><code>evals/metrics.py</code></td><td>hit/recall/MRR/nDCG/precision, EM/F1/contains, faithfulness, relevance, abstention</td><td>Chunk relevance = ≥60% of normalised span tokens present</td></tr>
+<tr><td><code>evals/stats.py</code></td><td>Bootstrap CI, paired permutation, McNemar, Holm</td><td>Seeded (1234); resampling over questions</td></tr>
+<tr><td><code>evals/runner.py</code></td><td>Grid sweeps in a background thread</td><td>Writes per-question CSV, summary, significance, manifest, LaTeX, figures</td></tr>
+</tbody></table>
+
+<h2 id="memory">4 · The LangGraph memory app</h2>
+<div class="card"><svg viewBox="0 0 900 190" width="100%" role="img" aria-label="LangGraph node diagram">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a93a8"/></marker></defs>
+<g stroke="#8a93a8" stroke-width="1.6" fill="none" marker-end="url(#ar)"><path d="M70 80H130"/><path d="M250 80H330"/><path d="M470 80H540"/><path d="M690 80H740"/><path d="M190 60C190 20 400 20 400 70" stroke-dasharray="5 4"/><path d="M190 100C190 150 600 150 610 100" stroke-dasharray="5 4"/></g>
+<g><rect x="10" y="62" width="60" height="36" rx="18" fill="#e9ecf5" stroke="#bbc"/><text x="26" y="85">start</text>
+<rect x="130" y="55" width="120" height="50" rx="8" fill="#dbe6ff" stroke="#3b6df0"/><text x="152" y="84">load_memory</text>
+<rect x="330" y="55" width="140" height="50" rx="8" fill="#dbf3e5" stroke="#1a9d55"/><text x="350" y="84">rewrite_query</text>
+<rect x="540" y="55" width="150" height="50" rx="8" fill="#ffe9d2" stroke="#d9822b"/><text x="552" y="84">retrieve_generate</text>
+<rect x="740" y="55" width="130" height="50" rx="8" fill="#ece0fb" stroke="#8a4fd6"/><text x="750" y="84">update_memory</text></g>
+<text x="215" y="22">has_memory</text><text x="330" y="168">no_memory (skip rewrite)</text></svg>
+<table><thead><tr><th>Concept</th><th>LangGraph primitive</th><th>In this app</th></tr></thead><tbody>
+<tr><td>Short-term memory</td><td>State + checkpointer, keyed by <code>thread_id</code></td><td>Every turn is a checkpoint; the UI lists history and the thread state</td></tr>
+<tr><td>Long-term memory</td><td><code>Store</code> with namespace <code>("mem", user_id)</code></td><td>“Remember I'm on the Electronics team” survives across threads</td></tr>
+<tr><td>Routing</td><td>Conditional edge</td><td>Rewrite only when there is history or a stored fact</td></tr></tbody></table>
+<p class="sub">Each memory type exposes a different <em>view</em> of the past to the rewriter, so the demo matrix (script × memory type) directly shows which strategy can resolve which kind of follow-up, and what it costs in state tokens.</p></div>
+
+<h2 id="evals">5 · Evaluation pipeline</h2>
+<div class="flow">
+ <div class="step"><b>Gold set</b>frozen, sha256 recorded; dev/test split</div><div class="arrow">→</div>
+ <div class="step"><b>Grid</b>dotted <code>RagConfig</code> paths × seeds</div><div class="arrow">→</div>
+ <div class="step s2"><b>Per item</b>run_rag → retrieval + generation metrics</div><div class="arrow">→</div>
+ <div class="step s3"><b>Aggregate</b>mean over seeds, then bootstrap over questions</div><div class="arrow">→</div>
+ <div class="step s4"><b>Compare</b>paired tests vs first config, Holm-adjusted</div><div class="arrow">→</div>
+ <div class="step"><b>Export</b>CSV · LaTeX · PNG/PDF · manifest.json</div>
+</div>
+<div class="card"><b>Manifest (reproducibility)</b>: run id, config hashes and full configs, gold-set name + sha256, canonical-corpus sha256, seeds, bootstrap seed, Python and package versions, platform, elapsed time.</div>
+
+<h2 id="api">6 · API surface</h2>
+<table><tbody>
+<tr><td><span class="tag">GET</span> <code>/api/health</code> <code>/api/catalog</code> <code>/api/models</code> <code>/api/documents</code></td><td>Capabilities, option lists, hyperparameter explanations, documents</td></tr>
+<tr><td><span class="tag">POST</span> <code>/api/documents/upload</code></td><td>Add pdf/docx/txt/html/csv/json/md (filename sanitised)</td></tr>
+<tr><td><span class="tag">POST</span> <code>/api/parse</code> · <code>/api/chunk</code></td><td>Compare loaders (text, sections, pairwise word-Jaccard) and inspect chunk boundaries</td></tr>
+<tr><td><span class="tag">POST</span> <code>/api/chat</code> · <code>/api/compare</code></td><td>One RAG answer with full trace; one question across a varied parameter</td></tr>
+<tr><td><span class="tag">GET/POST</span> <code>/api/memory/{chat,graph,types,demo,threads/…}</code></td><td>LangGraph turn, mermaid graph, scripts, state, checkpoint history, reset</td></tr>
+<tr><td><span class="tag">GET/POST</span> <code>/api/evals/{gold,experiments,run,runs,runs/{id}/results,export}</code></td><td>Browse gold, launch sweeps, poll, fetch results, download artefacts</td></tr>
+</tbody></table>
+
+<h2 id="decisions">7 · Design decisions and trade-offs</h2>
+<table><thead><tr><th>Decision</th><th>Why</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Provider choice is explicit and validated</td><td>An LLM/embedding combination in a config must be exactly what ran; results are comparable and honest</td><td>Unavailable providers fail loudly (400) and experiments needing them are skipped, not faked</td></tr>
+<tr><td>Offline mock generator as the default</td><td>Deterministic, free, runs sweeps in seconds, makes T/top-p/top-k visible</td><td>Effects of sampling do not transfer to real LLMs; it samples sentences, not tokens</td></tr>
+<tr><td>LSA as “dense”</td><td>Pure-Python wheels on Python 3.14, no model download</td><td>Not neural; dense-vs-sparse conclusions need <code>fastembed</code> or an API embedding model</td></tr>
+<tr><td>One canonical text → six formats</td><td>Isolates parser effects from content effects</td><td>Real-world format diversity is not measured; HTML boilerplate is injected on purpose</td></tr>
+<tr><td>Span-containment relevance (≥60%)</td><td>Comparable across loaders and chunkings</td><td>A fact split across two chunks can count as a miss</td></tr>
+<tr><td>Frozen gold + sample set</td><td>Avoid tuning on the test items</td><td>n is small (36 / 24): wide confidence intervals</td></tr>
+<tr><td>No faiss/chroma/tiktoken</td><td>Corpus has under 500 chunks; avoids network and native wheels</td><td>Not representative of large-scale latency</td></tr>
+</tbody></table>
+<p class="sub">Run it: <code>make setup &amp;&amp; make dev</code> → UI on <code>:5173</code>. Tests: <code>make test</code>. Sweeps: <code>make sweep EXP=e3_methods</code> or “all”.</p>
+</div></body></html>

@@ -1,0 +1,37 @@
+# environments / dependencies
+.venv/
+venv/
+node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# secrets and local config (never commit)
+.env
+.env.*
+*.pem
+*.key
+secrets*
+.claude/
+
+# model weights / large binaries (models live in Ollama / HF caches, not in this repo)
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.pkl
+*.npy
+*.npz
+models/
+
+# third-party documents used as test corpora (download them yourself; see README)
+data/uploads/
+
+# stale / scratch results
+results_stale_before_review/
+results/custom-*

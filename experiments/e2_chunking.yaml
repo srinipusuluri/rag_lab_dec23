@@ -1,0 +1,10 @@
+title: "E2 · Chunk size x overlap x strategy"
+question: "How do chunk size, overlap and strategy change retrieval and answer quality?"
+split: all
+baseline: "strategy=recursive | size=400 | overlap_pct=0"
+seeds: [0]
+base: {generation.abstain_threshold: 0.0, loader_id: pdf_pdfplumber_font, retrieval.method: hybrid_rrf, retrieval.k: 4}
+grid:
+  chunker.strategy: [fixed, recursive, sentence, section]
+  chunker.size: [100, 200, 400, 800, 1600]
+  chunker.overlap_pct: [0, 15]

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG Lab — Product Overview</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2030;--mut:#5d6578;--line:#dde1ea;--a:#3b6df0;--b:#1a9d55;--c:#d9822b}
+@media(prefers-color-scheme:dark){:root{--bg:#12141b;--card:#1b1e28;--ink:#e6e8ef;--mut:#9aa1b4;--line:#2d3240;--a:#7a9cff;--b:#4cc58a;--c:#f0a45d}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.hero{background:linear-gradient(135deg,#2c4fd0,#6b3fd0);color:#fff;padding:60px 20px 56px;text-align:center}
+.hero h1{font-size:44px;margin:0 0 8px}.hero p{max-width:720px;margin:8px auto;font-size:18px;opacity:.95}
+.btns{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.btns a{background:#fff;color:#2c3fb0;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600}.btns a.o{background:transparent;color:#fff;border:1px solid #fff9}
+.wrap{max-width:1040px;margin:0 auto;padding:10px 20px 80px}h2{font-size:26px;margin:46px 0 6px}.lead{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}.card h3{margin:0 0 6px;font-size:18px}.card ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}.card li{margin:3px 0}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--a);color:#fff;font-weight:700;margin-right:8px}
+.mock{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px}.mock .bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:3px 0}.mock .bar i{display:block;height:100%;background:var(--a)}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mut);margin:2px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--bg);color:var(--mut)}
+.ok{color:var(--b);font-weight:700}.no{color:#d6453d;font-weight:700}
+.q{border-left:4px solid var(--a);background:var(--card);padding:10px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+code{background:var(--bg);padding:1px 6px;border-radius:4px;font:13px ui-monospace,Menlo,monospace}
+footer{color:var(--mut);text-align:center;padding:30px;font-size:14px}footer a{color:var(--a)}
+</style></head><body>
+<div class="hero"><h1>🦉 RAG Lab</h1>
+<p>See <em>why</em> a RAG chatbot answers the way it does. Change the parser, chunk size, retrieval method, temperature or memory, and watch the retrieved evidence, the answer and the metrics change — side by side, in one UI.</p>
+<p style="font-size:15px">Offline by default · Ollama &amp; Anthropic optional · Python + FastAPI · React + TypeScript · LangChain + LangGraph · reproducible evals</p>
+<div class="btns"><a href="http://localhost:5173">Open the app</a><a class="o" href="arch.html">Architecture</a><a class="o" href="whitepaper.html">Whitepaper</a></div></div>
+
+<div class="wrap">
+<h2>The problem</h2>
+<p class="lead">RAG quality is decided by a dozen interacting choices, but most demos hide them behind a single “ask” box. Teams tune by gut feel, and papers compare pipelines that differ in many things at once.</p>
+<div class="grid">
+<div class="card"><h3>Teaching</h3><p>Learners can finally <em>see</em> that a PDF parser separated a heading from its text, that overlap duplicated a chunk, or that top-p cut a candidate sentence.</p></div>
+<div class="card"><h3>Engineering</h3><p>Compare loaders, chunkers and retrievers on your own documents with the same questions, and get numbers with confidence intervals, not anecdotes.</p></div>
+<div class="card"><h3>Research</h3><p>A frozen gold set, seeded statistics, config hashes and a manifest per run give you a reproducible base for a paper.</p></div></div>
+
+<h2>Three working tabs (plus built-in documents), one workflow</h2>
+<p class="lead">Explore on Tab 1, understand state on Tab 2, prove it on Tab 3.</p>
+<div class="grid">
+<div class="card"><h3><span class="num">1</span>RAG chatbot &amp; hyperparameters</h3><ul>
+<li>Pick a document (sample PDF, generated docx / txt / html / csv / json, or upload) and one of <b>17 loader variants</b></li>
+<li>Controls for chunk strategy, size, overlap; retrieval method and k; temperature, top-p, top-k, abstain threshold, seed</li>
+<li><b>Hover ⓘ</b> on any control for what it does, what raising or lowering it causes, the trade-off, <b>and a table of what each value means</b>, with your current setting highlighted</li>
+<li><b>Pick the models</b>: offline mock, local <b>Ollama</b> LLMs, or <b>Anthropic</b> Claude models for generation; offline LSA or an Ollama embedding model (e.g. nomic-embed-text) for dense retrieval</li>
+<li><b>Parser inspector</b>: loaders side by side with extracted text, detected sections, chunk boundaries and word-level differences</li>
+<li><b>Compare runs</b>: same question across five values of one parameter</li></ul></div>
+<div class="card"><h3><span class="num">2</span>Memory with LangChain / LangGraph</h3><ul>
+<li>Live graph: <code>load_memory → rewrite_query → retrieve_generate → update_memory</code></li>
+<li>Seven memory types: none, window, buffer, summary, entity, semantic, combo</li>
+<li>Short-term (thread checkpoints) vs long-term (Store, across threads) made visible; time-travel history</li>
+<li><b>Demo matrix</b>: five follow-up scripts × seven memory types, with state-token cost</li></ul></div>
+<div class="card"><h3><span class="num">3</span>Evals</h3><ul>
+<li>Frozen 36-question gold set (factoid, numeric, multi-hop, lexical-mismatch, unanswerable, follow-up) plus a 24-question sample set</li>
+<li>One-click experiments: loaders, chunking, methods, hybrid α, sampling, ablation, robustness, abstention threshold (dev→test) and <b>LLM × embedding combinations</b></li>
+<li>Leaderboard with 95% CIs, heat-mapped; paired significance with Holm correction; by-question-type breakdown</li>
+<li>Export CSV, LaTeX, PNG/PDF figures, manifest</li></ul></div></div>
+
+<h2>What you can learn in five minutes</h2>
+<div class="grid">
+<div class="card"><h3>Parser changes the evidence</h3><p>With <span class="chip">pypdf · per page</span> the “Borrowing Equipment” heading and its body land in different Documents; <span class="chip">pdfplumber · font-aware</span> keeps them together and tags sections. Naive HTML parsing indexes the nav and cookie footer.</p></div>
+<div class="card"><h3>Sparse vs dense vs hybrid</h3><p>Ask “What is the <b>membership fee</b>?”. BM25 abstains, because the handbook says “dues”. Multi-query expansion recovers it. Ask “Room 214” and BM25 wins on the exact token.</p></div>
+<div class="card"><h3>Sampling, made visible</h3><div class="mock"><b>candidate sentences</b>
+<div class="bar"><i style="width:64%"></i></div>Yearly dues are 40 dollars… <span class="chip">chosen</span>
+<div class="bar"><i style="width:22%;background:#bbb"></i></div>Students who cannot pay… <span class="chip">cut by top-k</span>
+<div class="bar"><i style="width:9%;background:repeating-linear-gradient(45deg,#d9822b 0 4px,#fff 4px 8px)"></i></div>Members who will miss… <span class="chip">cut by top-p</span></div></div></div>
+
+<h2>Hyperparameters at a glance</h2>
+<table><thead><tr><th>Knob</th><th>Turn it up</th><th>Turn it down</th><th>Watch for</th></tr></thead><tbody>
+<tr><td>Chunk size</td><td>More context, higher recall, diluted scores</td><td>Precise, but facts get split</td><td>Corpus here is ~2.5k characters: above ~1500 it collapses to 1–2 chunks</td></tr>
+<tr><td>Overlap</td><td>Boundary facts survive</td><td>No duplication</td><td>Near-duplicate chunks crowd top-k</td></tr>
+<tr><td>Retrieval k</td><td>Recall up, precision down</td><td>Cleaner context</td><td>Multi-part answers need k ≥ 3</td></tr>
+<tr><td>Hybrid α</td><td>More semantic</td><td>More lexical</td><td>0 = BM25, 1 = dense</td></tr>
+<tr><td>Temperature</td><td>More varied, less faithful</td><td>Deterministic (0 = greedy)</td><td>At T=0, top-p and top-k are ignored</td></tr>
+<tr><td>Top-p / top-k</td><td>More candidates allowed</td><td>Only the confident head</td><td>top-p adapts to confidence; top-k is a fixed cut</td></tr>
+<tr><td>Abstain threshold</td><td>Refuses more</td><td>Answers anything</td><td>Unanswerable accuracy vs false refusals</td></tr>
+</tbody></table>
+
+<h2>Which memory handles which follow-up?</h2>
+<p class="lead">Result of the built-in demo matrix (window k = 1).</p>
+<table><thead><tr><th>Follow-up</th><th>none</th><th>window</th><th>buffer</th><th>summary</th><th>entity</th><th>semantic</th><th>combo</th></tr></thead><tbody>
+<tr><td>“What does the <b>second one</b> do?”</td><td class="no">✘</td><td class="ok">✔</td><td class="ok">✔</td><td class="no">✘</td><td class="ok">✔</td><td class="no">✘</td><td class="ok">✔</td></tr>
+<tr><td>“<b>And the extra session</b>?”</td><td class="no">✘</td><td class="ok">✔</td><td class="ok">✔</td><td class="ok">✔</td><td class="ok">✔</td><td class="no">✘</td><td class="ok">✔</td></tr>
+<tr><td>“Who can waive <b>them</b>?”</td><td class="no">✘</td><td class="ok">✔</td><td class="ok">✔</td><td class="ok">✔</td><td class="ok">✔</td><td class="no">✘</td><td class="ok">✔</td></tr>
+<tr><td>Reference 4 turns back</td><td class="no">✘</td><td class="no">✘</td><td class="ok">✔</td><td class="no">✘</td><td class="ok">✔</td><td class="no">✘</td><td class="ok">✔</td></tr>
+<tr><td>“What does <b>my team</b> handle?” (new thread)</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="ok">✔</td><td class="ok">✔</td></tr></tbody></table>
+
+<h2>Honest by design</h2>
+<div class="q"><b>The offline generator is a teaching device.</b> It samples whole sentences from retrieved context. Temperature, top-p and top-k behave as they should mathematically, but the size of their effect will not transfer to a real LLM. Set <code>ANTHROPIC_API_KEY</code> to switch to a real model.</div>
+<div class="q"><b>“Dense” offline means LSA, not neural embeddings.</b> The UI and the paper say so.</div>
+<div class="q"><b>The corpus is small.</b> Expect ceiling effects, wide intervals and large chunk sizes that collapse to one chunk. The evals tab shows the intervals so you do not over-read a difference.</div>
+
+<h2>Get started</h2>
+<div class="card"><code>make setup</code> then <code>make dev</code> → open <code>http://localhost:5173</code><br><br>Add your own file with the upload control; compare its loaders in the Parser inspector; run <code>make sweep EXP=all</code> to regenerate every table in the whitepaper.</div>
+</div>
+<footer><a href="arch.html">Architecture</a> · <a href="whitepaper.html">Whitepaper</a> · Sample data: the fictional “Circuit Owls Robotics Club” handbook</footer>
+</body></html>

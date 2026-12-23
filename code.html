@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG Lab — Code walkthrough: modules, files, algorithms</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2030;--mut:#5d6578;--line:#dde1ea;--a:#4f46e5;--b:#16a34a;--c:#d9822b;--code:#f1f3f9}
+@media(prefers-color-scheme:dark){:root{--bg:#12141b;--card:#1b1e28;--ink:#e6e8ef;--mut:#9aa1b4;--line:#2d3240;--a:#8b8cff;--b:#4cc58a;--c:#f0a45d;--code:#10131c}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:grid;grid-template-columns:250px 1fr;max-width:1280px;margin:0 auto}@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static!important;height:auto!important}}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px;border-right:1px solid var(--line);font-size:13.5px}aside b{display:block;margin:14px 0 4px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.6px}aside a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px}aside a:hover{background:var(--card);color:var(--a)}
+main{padding:28px 28px 90px;min-width:0}h1{font-size:30px;margin:0 0 4px}h2{margin:44px 0 8px;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:6px}h3{margin:26px 0 6px;font-size:17px}
+.sub{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+code{font:12.5px ui-monospace,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+.tree{white-space:pre;font:12.5px/1.55 ui-monospace,Menlo,monospace;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto}.tree i{color:var(--mut);font-style:normal}
+.f{display:inline-block;font:12px ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--a)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.fix{border-left:4px solid var(--c);background:var(--card);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.eq{font:italic 15px Georgia,serif;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0;overflow:auto}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px}.flow em{color:var(--mut);font-style:normal}
+nav.top a{margin-right:12px;color:var(--a);font-size:14px}
+</style></head><body><div class="layout">
+<aside><b>Overview</b><a href="#map">File map</a><a href="#flow">One request, end to end</a>
+<b>Core modules</b><a href="#loaders">ingest/loaders.py</a><a href="#chunkers">chunking/chunkers.py</a><a href="#indexes">retrieval/indexes.py</a><a href="#fusion">retrieval/fusion.py</a><a href="#retrievers">retrieval/retrievers.py</a><a href="#generation">generation/mock_llm.py</a><a href="#pipeline">pipeline.py</a><a href="#memory">memory/*</a><a href="#evals">evals/*</a><a href="#api">api/* &amp; schemas</a><a href="#ui">web/src</a>
+<b>Algorithms</b><a href="#a-bm25">BM25</a><a href="#a-lsa">TF-IDF + LSA</a><a href="#a-rrf">RRF &amp; weighted fusion</a><a href="#a-mmr">MMR</a><a href="#a-sampler">Sampler: T / top-k / top-p</a><a href="#a-abstain">Abstention</a><a href="#a-rewrite">Memory rewriter</a><a href="#a-metrics">Retrieval metrics</a><a href="#a-stats">Statistics</a>
+<b>Other</b><a href="#tests">Tests</a><a href="#extend">How to extend</a>
+<b>Docs</b><a href="product.html">Product</a><a href="arch.html">Architecture</a><a href="whitepaper.html">Whitepaper</a><a href="what-is-rag.html">What is RAG</a></aside>
+<main>
+<h1>Code walkthrough</h1><div class="sub">Core modules, what each file does, and the algorithms inside. Paths are relative to the repository root. Written against the code after the Opus validation fixes.</div>
+
+<h2 id="map">1 · File map</h2>
+<div class="tree">ragdec23a/
+├─ Makefile  README.md  scripts/ <i>dev.sh · gen_formats.py · build_paper.py</i>
+├─ data/
+│  ├─ source/handbook.pdf <i>original sample PDF</i>   canonical/handbook.json <i>single source of truth</i>
+│  ├─ generated/handbook.{pdf,docx,txt,html,csv,json}  uploads/
+│  └─ gold/ gold_v1.jsonl <i>(36 q)</i> gold_sample_v2.jsonl <i>(24 q)</i> conversations_sample_v1.jsonl README.md
+├─ experiments/ e1_loaders … e7_sample_robustness · e8a_abstain_dev · e8b_abstain_test  <i>(YAML grids)</i>
+├─ results/&lt;run_id&gt;/ manifest.json per_question.csv summary.csv significance.csv timings.csv tables/ figs/
+├─ backend/app/
+│  ├─ main.py  config.py  schemas.py  registry.py  hashing.py  textutil.py  pipeline.py
+│  ├─ ingest/      loaders.py  normalize.py
+│  ├─ chunking/    chunkers.py
+│  ├─ retrieval/   indexes.py  fusion.py  retrievers.py
+│  ├─ generation/  mock_llm.py  anthropic_llm.py
+│  ├─ memory/      memories.py  graph.py
+│  ├─ evals/       gold.py  metrics.py  stats.py  runner.py  exports.py  cli.py
+│  ├─ explain/     explanations.py
+│  └─ api/         routes_docs.py  routes_memory.py  routes_evals.py
+├─ backend/tests/test_core.py
+└─ web/src/  App.tsx  api.ts  types.ts  components.tsx  styles.css  tabs/{Chat,Memory,Evals}.tsx</div>
+
+<h2 id="flow">2 · One request, end to end</h2>
+<div class="flow"><span>POST /api/chat</span><em>→</em><span>routes_docs.chat</span><em>→</em><span>pipeline.run_rag</span><em>→</em><span>build_chunks <small>(registry → loaders.load → chunker.chunk, cached)</small></span><em>→</em><span>retrievers.retrieve <small>(indexes + fusion)</small></span><em>→</em><span>mock_llm.generate</span><em>→</em><span>JSON with trace</span></div>
+<p>Everything is driven by one <code>RagConfig</code> (<code>schemas.py</code>): <code>doc_ids, loader_id, chunker{strategy,size,overlap,parent_size}, retrieval{method,k,alpha,rrf_k,mmr_lambda,fetch_k,n_queries}, generation{backend,temperature,top_p,top_k,max_sentences,abstain_threshold,seed}</code>. Models use <code>extra="forbid"</code>, so a misspelt field is a 422 instead of being silently ignored. Experiments are just grids of dotted paths into this object (<code>retrieval.method</code>, <code>chunker.size</code>…).</p>
+
+<h2>3 · Core modules</h2>
+
+<h3 id="loaders">ingest/loaders.py <span class="tag">17 parser variants</span></h3>
+<p>A decorator registry: <code>@register(id, format, label, description)</code> adds a <code>LoaderSpec</code> to <code>LOADERS</code>. Each loader returns <code>[{content, metadata}]</code>. <code>load(path, loader_id)</code> times the call, converts exceptions into <code>warnings</code> (the UI never 500s on a bad parse) and stamps <code>metadata.loader_id</code>.</p>
+<table><thead><tr><th>Format</th><th>Variants</th><th>What differs</th></tr></thead><tbody>
+<tr><td>pdf</td><td><code>pdf_pypdf_page</code>, <code>pdf_pypdf_layout</code>, <code>pdf_pdfminer</code>, <code>pdf_pdfplumber_font</code></td><td>Per-page documents split a heading from its body at a page break. <code>layout</code> keeps spacing. The pdfplumber loader groups words into lines by <code>round(top/3)</code>, treats short punctuation-free lines (≤4 words) as headings, merges pages, repairs “sub- team” and emits one Document per section.</td></tr>
+<tr><td>docx</td><td><code>docx_paragraphs</code>, <code>docx_styles</code></td><td>Flat text vs Heading styles → <code>section</code> metadata.</td></tr>
+<tr><td>txt</td><td><code>txt_raw</code>, <code>txt_paragraphs</code></td><td>Blank-line blocks; short non-sentence blocks become headings.</td></tr>
+<tr><td>html</td><td><code>html_bs4_text</code>, <code>html_structure</code>, <code>html_markdownify</code></td><td>Naive <code>get_text</code> keeps nav/footer boilerplate; structure-aware drops <code>nav/footer/script/style</code> and splits on <code>h2</code>.</td></tr>
+<tr><td>csv</td><td><code>csv_row_per_doc</code>, <code>csv_row_kv</code>, <code>csv_whole_table</code></td><td>Text column only vs <code>key: value | …</code> (heading searchable) vs raw table.</td></tr>
+<tr><td>json</td><td><code>json_flatten</code>, <code>json_jsonpath</code>, <code>json_raw</code></td><td>Every leaf as <code>$.path: value</code>, one Document per <code>$.sections[*]</code>, or raw dump.</td></tr></tbody></table>
+<div class="fix"><b>Fixed after validation:</b> a loader that does not read the document's format used to be swapped silently while the config hash recorded the requested one. Now <code>pipeline.build_chunks</code> raises <code>ConfigError</code> (HTTP 400) and <code>/parse</code> and <code>/chunk</code> reject the mismatch.</div>
+<p><span class="f">ingest/normalize.py</span> <code>normalize_for_match</code> lower-cases, joins hyphen + line-break and hyphenated compounds (<code>sub-team → subteam</code>), strips punctuation. It is used <b>only</b> to match gold spans; retrieval sees raw parser output, so parser artefacts still hurt.</p>
+
+<h3 id="chunkers">chunking/chunkers.py <span class="tag">6 strategies</span></h3>
+<p><code>chunk(docs, cfg)</code> turns Documents into chunk dicts <code>{chunk_id, text, start, end, parent_id, parent_text, section, n_tokens, page}</code>. IDs are <code>sha256(text, doc index, config)[:10]</code> with a numeric suffix on collisions.</p>
+<table><tbody>
+<tr><td><code>fixed</code></td><td>LangChain <code>CharacterTextSplitter(separator="")</code>: blind character windows; cuts mid-word.</td></tr>
+<tr><td><code>recursive</code></td><td><code>RecursiveCharacterTextSplitter</code>: tries <code>\n\n</code>, <code>\n</code>, space, then characters.</td></tr>
+<tr><td><code>sentence</code></td><td><code>_sentence_pack</code>: greedily adds whole sentences until <code>size</code>; overlap re-uses trailing sentences whose total length ≤ overlap (so overlap is a no-op when every sentence is longer than the overlap).</td></tr>
+<tr><td><code>section</code></td><td>One chunk per Document if it fits, else recursive split. Equals <code>recursive</code> when the loader already emits one Document per section.</td></tr>
+<tr><td><code>semantic</code></td><td>TF-IDF vectors of consecutive sentences; breaks where cosine similarity falls to the 30th percentile or the group exceeds 2×size.</td></tr>
+<tr><td><code>parent_child</code></td><td>Parents (≥ <code>parent_size</code>, whole section when sections exist) are split into children of <code>size</code>; each child keeps <code>parent_id</code> and <code>parent_text</code> for hierarchical retrieval.</td></tr></tbody></table>
+<p>Sentence splitting uses <code>textutil.split_sentences</code>, which protects abbreviations (“Mr.”, “Dr.”) by swapping their dots for U+2024 before the regex split <code>(?&lt;=[.!?])\s+(?=[A-Z0-9"])</code>. Overlap is clamped below size.</p>
+
+<h3 id="indexes">retrieval/indexes.py</h3>
+<table><tbody>
+<tr><td><code>tok(s)</code></td><td>Joins hyphenated compounds, finds <code>[a-z0-9]+(:[0-9]+)?</code> (keeps “3:45”), drops stop-words and question words (who, what, when…), applies a light <code>stem()</code> (<code>ies→y</code>, <code>(s|x|z|ch|sh)es→strip es</code>, <code>ing/ed/s</code>).</td></tr>
+<tr><td><code>BM25Index</code></td><td><code>rank_bm25.BM25Okapi</code> over tokens → sparse scores.</td></tr>
+<tr><td><code>TfidfIndex</code></td><td>sub-linear TF-IDF; score = dot product with the query vector.</td></tr>
+<tr><td><code>LsaIndex</code></td><td>TF-IDF → <code>TruncatedSVD(d)</code> with <code>d = min(64, n_chunks−1, n_terms−1)</code> → L2-normalised embeddings; score = cosine. This is the offline “dense” retriever (latent semantic analysis, <b>not</b> neural).</td></tr>
+<tr><td><code>get_index(kind, texts, key)</code></td><td>Lock-protected cache keyed by <code>(kind, corpus+chunker hash)</code>, cleared above 64 entries.</td></tr></tbody></table>
+
+<h3 id="fusion">retrieval/fusion.py</h3>
+<pre><code>def rrf(rank_lists, k=60):                 # score(d) = Σ_lists 1 / (k + rank_list(d))
+    for rl in rank_lists:
+        for r, i in enumerate(rl, 1): out[i] = out.get(i, 0) + 1.0 / (k + r)
+def weighted(dense, sparse, alpha):        # per-list min-max normalisation, then convex combination
+    return alpha * minmax(dense) + (1 - alpha) * minmax(sparse)</code></pre>
+
+<h3 id="retrievers">retrieval/retrievers.py <span class="tag">11 methods</span></h3>
+<p><code>retrieve(question, chunks, cfg, key, llm)</code> returns <code>{hits:[{idx, rank, score, scores{bm25,dense,fused,rerank}}], expanded_queries, notes}</code>.</p>
+<table><thead><tr><th>method</th><th>algorithm</th></tr></thead><tbody>
+<tr><td><code>bm25</code> / <code>tfidf</code> / <code>dense</code></td><td>Single index, rank by score.</td></tr>
+<tr><td><code>hybrid_rrf</code></td><td>RRF over the BM25 and LSA rankings of <i>all</i> chunks.</td></tr>
+<tr><td><code>hybrid_weighted</code></td><td><code>weighted(dense, bm25, alpha)</code>; α=0 is BM25, α=1 is dense.</td></tr>
+<tr><td><code>hierarchical</code></td><td>RRF over children, then keep the best child per <code>parent_id</code>; the pipeline hands the <b>parent text</b> to the generator.</td></tr>
+<tr><td><code>mmr</code></td><td>Take the <code>fetch_k</code> best dense candidates, then greedily pick argmax of λ·rel(d) − (1−λ)·max<sub>s∈selected</sub> cos(d,s).</td></tr>
+<tr><td><code>multi_query</code></td><td><code>expand_query</code> builds up to <code>n_queries</code> variants (original, + synonym terms, stop-word-stripped, synonyms only) from a hand-written <code>SYN</code> table; BM25 and dense rankings of every variant are fused with RRF. With an API key, Haiku writes the paraphrases.</td></tr>
+<tr><td><code>rerank</code></td><td>RRF top <code>fetch_k</code>, then re-score: 0.5·min-max BM25 + 0.25·term proximity + 0.15·bigram overlap + 0.1·section-title match. A feature reranker, not a cross-encoder.</td></tr>
+<tr><td><code>hyde</code></td><td>Offline “pseudo-HyDE”: query = question + the best BM25 sentence of the top chunk, then dense search. Really pseudo-relevance feedback; with a key the LLM writes the hypothetical passage.</td></tr></tbody></table>
+<div class="fix"><b>Disclosure:</b> the <code>SYN</code> table was written with knowledge of the corpus (fee→dues, workshop→room, heavy→kilograms…). It fires on about half of the gold questions, so multi-query gains are partly by construction. Expanded queries are <b>no longer</b> passed to the generator (the validator showed that inflated its answer scores). The synonym-table hash is stored in every run manifest.</div>
+
+<h3 id="generation">generation/mock_llm.py <span class="tag">offline extractive “LLM”</span></h3>
+<p><code>generate(question, ctx_chunks, gen, idf, max_idf)</code> never invents text: it picks sentences from the retrieved context. Steps: (1) split context into sentences; (2) for each, <code>logit = 2·|overlap| + 0.5·Σ 1/(1+0.02·len) − 0.15·(rank−1)</code> and an IDF-weighted <code>coverage</code>; (3) abstain checks (below); (4) fill <code>max_sentences</code> answer slots with the sampler; (5) return the answer plus a trace (probabilities, top-k/top-p flags, chosen) that the UI draws.</p>
+<p><span class="f">generation/anthropic_llm.py</span> is the optional real-LLM path: grounded system prompt (“answer only from context, cite [chunk_id], else <i>Not in the handbook</i>”), usage/cost accounting, query rewriting, HyDE and a 1–5 judge. Sampling parameters are only sent when “send to API” is enabled; a 400 retries without them.</p>
+
+<h3 id="pipeline">pipeline.py</h3>
+<table><tbody>
+<tr><td><code>build_chunks(cfg)</code></td><td>registry lookup → loader (format checked) → chunker. Parse and chunk caches are bounded and lock-protected.</td></tr>
+<tr><td><code>run_rag(q, cfg)</code></td><td>retrieve → build <code>context</code> (parent text for hierarchical) → generate. Returns <code>retrieved</code> (chunks as ranked) <b>and</b> <code>context</code> (exactly what the generator saw), timings, usage, <code>config_hash</code>, hints.</td></tr>
+<tr><td><code>candidate_contexts(q, cfg, 10)</code></td><td>Top-10 context texts under the same method, independent of the generation k. Retrieval metrics are computed on this fixed-depth list.</td></tr>
+<tr><td><code>_idf(chunks)</code></td><td><code>idf(t) = ln((N+1)/(df+0.5)) + 0.5</code>; unseen terms get the maximum.</td></tr>
+<tr><td><code>set_path(cfg, "a.b", v)</code></td><td>Immutable dotted-path update; unknown paths raise <code>ConfigError</code> (so a typo in an experiment grid fails loudly).</td></tr></tbody></table>
+<div class="fix"><b>Fixed after validation:</b> hierarchical retrieval used to be <i>scored</i> on child text while the generator got parent text, which made it look worse than it was. Metrics now use <code>context</code>.</div>
+
+<h3 id="memory">memory/memories.py · memory/graph.py</h3>
+<p><code>graph.py</code> builds a LangGraph <code>StateGraph(MemState)</code> with nodes <code>load_memory → (conditional) → rewrite_query → retrieve_generate → update_memory</code>, compiled with <code>InMemorySaver</code> (checkpoint per <code>thread_id</code>) and <code>InMemoryStore</code> (namespace <code>("mem", user_id)</code>, shared across threads). The conditional edge <code>route</code> returns <code>has_memory</code> when the type is not <code>none</code> and there is history or a stored fact, else <code>no_memory</code>. <code>trace</code> uses an <code>operator.add</code> reducer so every node appends timing/output; <code>chat()</code> slices off this turn's entries. Also: <code>history()</code> (get_state_history), <code>thread_state()</code>, <code>reset()</code>, <code>SCRIPTS</code> and <code>run_demo()</code> (script × memory type matrix).</p>
+<p><code>memories.py</code> defines what each type lets the rewriter <i>see</i> (<code>view(mem, type, window_k)</code>): <b>none</b> nothing; <b>window</b> last k turns; <b>buffer</b> all turns; <b>summary</b> a ≤400-char running string of “Q … A first-sentence”; <b>entity</b> <code>last_list</code>, <code>last_topic</code>, entity counts; <b>semantic</b> facts from the Store; <b>combo</b> window + entity + semantic. <code>state_tokens()</code> approximates the cost of each strategy.</p>
+<div class="fix"><b>Be careful how you read the demo matrix.</b> The rewriter is deterministic and regex-based, <code>LIST_RE</code> recognises this corpus's team names, and list extraction for window/buffer reads the retrieved context because the extractive generator cannot write enumerations. It illustrates what each strategy can see; it is not an accuracy measurement.</div>
+
+<h3 id="evals">evals/*</h3>
+<table><thead><tr><th>file</th><th>role</th></tr></thead><tbody>
+<tr><td><code>gold.py</code></td><td><code>load_gold(split, name)</code> for <code>v1</code> (36) or <code>sample_v2</code> (24).</td></tr>
+<tr><td><code>metrics.py</code></td><td>Retrieval (hit/recall/MRR/nDCG/precision), generation (EM, F1, contains, faithfulness, relevance, answer length, abstention), <code>evaluate_item</code>.</td></tr>
+<tr><td><code>stats.py</code></td><td>Bootstrap CI, paired permutation, exact McNemar, Holm, delta CI.</td></tr>
+<tr><td><code>runner.py</code></td><td><code>apply_overrides</code>, <code>expand_grid</code> (asserts unique labels), <code>run_sweep</code>, <code>summarize</code>, <code>significance</code>, background execution with a single-run lock, manifest (configs, hashes, gold/corpus/code/synonym-table sha256, package versions, seeds).</td></tr>
+<tr><td><code>exports.py</code></td><td>LaTeX table, matplotlib figures. <code>cli.py</code> runs YAML experiments from the shell.</td></tr></tbody></table>
+
+<h3 id="api">api/* · schemas.py · registry.py</h3>
+<p><code>routes_docs.py</code>: health, catalog (options + hyperparameter explanations), documents, upload (sanitised name, 20 MB cap, empty rejected, resolved path must stay inside <code>data/uploads</code>), parse, chunk, chat, compare. <code>routes_memory.py</code>: chat, graph (mermaid), types, state, history, reset, demo. <code>routes_evals.py</code>: gold, experiments, run (grid validated up-front, 409 if another run is active), runs, results, export (run id must match <code>^[A-Za-z0-9_-]+$</code> and exist). <code>registry.py</code> lists the sample PDF, <code>data/generated/handbook.*</code> and uploads (<code>up_&lt;stem&gt;_&lt;format&gt;</code>) with sha256.</p>
+
+<h3 id="ui">web/src</h3>
+<p><code>api.ts</code> typed fetch wrappers; <code>types.ts</code> mirrors <code>schemas.py</code>; <code>components.tsx</code> <code>Field/Slider/Select</code> with the ⓘ explanation popover, <code>Bar</code>, <code>pathSet</code>. <code>tabs/Chat.tsx</code>: <code>Controls</code> (everything bound to one <code>RagConfig</code> via <code>pathSet</code>), <code>ChatView</code>, <code>ParserInspector</code>, <code>Compare</code>. <code>tabs/Memory.tsx</code>: controls, mermaid <code>Graph</code> that restyles nodes from <code>node_trace</code>, memory view, checkpoint history, demo matrix. <code>tabs/Evals.tsx</code>: gold browser, experiment launcher with polling, leaderboard, recharts bar chart with error bars, significance table, by-type heat map. Vite proxies <code>/api</code> to the backend.</p>
+
+<h2>4 · Algorithms in detail</h2>
+
+<h3 id="a-bm25">BM25 (sparse)</h3>
+<div class="eq">score(q,d) = Σ<sub>t∈q</sub> IDF(t) · f(t,d)·(k₁+1) / ( f(t,d) + k₁·(1 − b + b·|d|/avgdl) ), k₁≈1.5, b=0.75</div>
+<p>Rewards rare terms that appear in short chunks. Exact tokens (“Room 214”, “3:45”) score very well; paraphrases (“fee” vs “dues”) score zero. The stemmer and hyphen-joining make “sub-teams”, “sub-team” and the PDF’s “sub-\nteam” one token.</p>
+
+<h3 id="a-lsa">TF-IDF and LSA (the offline “dense” retriever)</h3>
+<div class="eq">X = TF-IDF(chunks) ≈ U Σ Vᵀ → chunk embedding = row of U Σ (d dims), L2-normalised; score = cos(embed(q), embed(d))</div>
+<p>Terms that co-occur land near each other, so some vocabulary mismatch is bridged. With ~8 chunks the latent space is tiny and noisy; do not extrapolate to neural embedders.</p>
+
+<h3 id="a-rrf">Reciprocal Rank Fusion and weighted fusion</h3>
+<div class="eq">RRF(d) = Σ<sub>r∈rankings</sub> 1 / (60 + rank<sub>r</sub>(d))     weighted(d) = α·minmax(dense) + (1−α)·minmax(sparse)</div>
+<p>RRF ignores score scales, so it needs no calibration; weighted fusion exposes α but depends on the normalisation.</p>
+
+<h3 id="a-mmr">MMR (diversity)</h3>
+<div class="eq">next = argmax<sub>d∈C\S</sub> [ λ·rel(q,d) − (1−λ)·max<sub>s∈S</sub> cos(d,s) ]</div>
+<p>λ=1 is plain relevance; lower λ avoids near-duplicate overlapping chunks.</p>
+
+<h3 id="a-sampler">Sampler: temperature, top-k, top-p</h3>
+<pre><code>for slot in range(max_sentences):             # autoregressive: filters re-applied on the REMAINING candidates
+    p = softmax(logits / T)                    # T = 0 → one-hot argmax
+    keep    = indices of the top_k probabilities
+    nucleus = smallest prefix (by prob) with cumulative mass ≥ top_p
+    allowed = keep ∩ nucleus
+    pick ~ p restricted to allowed, renormalised   # T = 0 → argmax
+    answer.append(remaining.pop(pick))</code></pre>
+<p>Lower T sharpens, higher T flattens; top-k is a fixed-size cut; top-p adapts to how peaked the distribution is. Because each slot re-samples, <code>top_k=1</code> equals greedy decoding and <b>answer length is the same for every setting</b>.</p>
+<div class="fix"><b>Fixed after validation:</b> the first version emitted only tied top sentences at T=0 but two sampled sentences at T&gt;0, so “temperature” appeared to improve the <code>contains</code> metric purely through longer answers. The slot-wise design removes that artefact; answer length is also reported.</div>
+
+<h3 id="a-abstain">Abstention</h3>
+<div class="eq">coverage(s) = Σ<sub>t∈q∩s</sub> idf(t) / Σ<sub>t∈q</sub> idf(t)     abstain if coverage(best sentence) &lt; τ</div>
+<p>Question terms absent from the corpus get the maximum IDF, so a question about a “deadline” the handbook never mentions loses most of its weight. A second check, <code>answer_type</code>, requires a person marker for <i>who</i>, a date/time for <i>when</i>, and a number for <i>how many/much/long</i>. Limits are real: if every question word appears in the text (“Who is the treasurer?”) coverage cannot tell the answer is missing, and mismatched word forms (“weight” vs “weigh”) cause false refusals. The default τ is a compromise; E8a/E8b choose it on dev and report test.</p>
+
+<h3 id="a-rewrite">Memory rewriter</h3>
+<pre><code>ordinal:   "the second one" → last_list[1]   (needs entity/buffer/window to still hold the list)
+user fact: "my team"        → stored user_team fact (Store, across threads)
+elliptic:  pronoun / "And …" / ≤3 content tokens → append previous question</code></pre>
+
+<h3 id="a-metrics">Retrieval metrics and span matching</h3>
+<p>A context text is <i>relevant</i> to a gold span if <b>every numeric token</b> of the span is present and at least 60% of the span's content tokens are present (set-based). This stops “3:45 PM to 5:30 PM” matching “noon to 2 PM”.</p>
+<div class="eq">hit@k = 1[∃ relevant in top-k]   MRR = 1/rank of first relevant   precision@k = rel@k / k<br>nDCG@k = Σ<sub>i≤k</sub> rel<sub>i</sub>/log₂(i+1) ÷ Σ<sub>i≤min(k,R)</sub> 1/log₂(i+1)   recall@k = share of spans covered by a <i>single</i> chunk in the top-k</div>
+<p>Metrics use a fixed candidate depth of 10 and the context actually sent to the generator, so k in the experiments only changes generation. Generation metrics: SQuAD normalisation (lower-case, strip <i>all</i> punctuation and articles); EM; token F1 (best over answer and aliases); <i>contains</i> with word boundaries; faithfulness = share of answer content tokens present in the context (undefined for abstentions); abstention accuracy on unanswerable items and false-refusal rate on answerable ones.</p>
+
+<h3 id="a-stats">Statistics</h3>
+<pre><code>per-question value = mean over seeds
+bootstrap_ci : 5000 resamples of QUESTIONS (seed 1234) → mean, 2.5%, 97.5%
+paired test  : sign-flip permutation on per-question differences (5000 draws);
+               exact McNemar when both arms are strictly 0/1
+holm         : p_(i)·(m−i+1), cumulative max, capped at 1, within each metric
+delta CI     : bootstrap of the paired differences</code></pre>
+<p>Each metric is averaged over the questions where it is defined (retrieval metrics exclude unanswerable ones), and the summary reports <code>n_answerable</code> and <code>n_unanswerable</code>. Timings go to <code>timings.csv</code> so <code>summary.csv</code> and <code>per_question.csv</code> are byte-identical on a rerun.</p>
+
+<h2 id="tests">5 · Tests</h2>
+<p><code>backend/tests/test_core.py</code> (run <code>make test</code>): every loader returns text; HTML boilerplate is present only in the naive loader; pdfplumber finds the section headings; chunk size/overlap and parent links; RRF and weighted fusion hand examples; LSA works on a 3-chunk corpus; BM25 ranks “Room 214”; determinism and seed behaviour; off-topic abstention; top-k=1 equals greedy; hand-computed MRR/nDCG/F1; bootstrap, permutation, McNemar and Holm; every gold span exists in the canonical text; memory ordinal succeeds with entity and fails with none; API smoke tests.</p>
+
+<h2 id="extend">6 · How to extend</h2>
+<table><tbody>
+<tr><td>New loader</td><td>Add a function in <code>ingest/loaders.py</code> with <code>@register("id", "pdf", "label", "description")</code>. It appears in <code>/api/catalog</code> and the UI automatically.</td></tr>
+<tr><td>New retrieval method</td><td>Add the literal to <code>RetrievalCfg.method</code>, a branch in <code>retrieve()</code> returning a <code>sc</code> dict with a <code>final</code> score vector, and a line in the explanations.</td></tr>
+<tr><td>New experiment</td><td>Create <code>experiments/eX.yaml</code> with <code>base</code>, <code>grid</code> (dotted paths), <code>baseline</code>, optional <code>gold</code>/<code>split</code>/<code>seeds</code>; run <code>make sweep EXP=eX</code>. Labels must be unique.</td></tr>
+<tr><td>Real embeddings</td><td>Implement an index class with <code>embed()</code> and <code>scores()</code> like <code>FastEmbedIndex</code> and register it in <code>get_index</code>.</td></tr>
+<tr><td>Real LLM</td><td>Choose Ollama, Anthropic or Hugging Face in the UI. Anthropic / Hugging Face ask for a key, which <code>keys.py</code> keeps in backend process memory only (env vars <code>ANTHROPIC_API_KEY</code> / <code>HF_TOKEN</code> also work). The same backend rewrites queries, writes HyDE passages and grades candidates for <code>rerank_llm</code> (<code>pipeline.make_helper</code>). <code>generation/probs.py</code> extracts token probabilities when the provider returns them; <code>pipeline.mark_terms</code> produces the matched-word highlighting using the retrieval tokenizer; <code>retrieval/embed_models.py</code> holds the Ollama and Hugging Face embedding indexes.</td></tr></tbody></table>
+</main></div></body></html>

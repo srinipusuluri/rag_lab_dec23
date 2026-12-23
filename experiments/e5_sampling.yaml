@@ -1,0 +1,10 @@
+title: "E5 · Temperature x top_p x top_k (5 seeds)"
+question: "How do sampling controls trade faithfulness/accuracy against variability? (mock extractive sampler: illustrative)"
+split: all
+baseline: "temperature=0.0 | top_p=1.0 | top_k=50"
+seeds: [0, 1, 2, 3, 4]
+base: {generation.abstain_threshold: 0.0, loader_id: pdf_pdfplumber_font, chunker.size: 300, chunker.overlap: 40, retrieval.k: 4}
+grid:
+  generation.temperature: [0.0, 0.5, 1.0, 1.5]
+  generation.top_p: [0.5, 0.9, 1.0]
+  generation.top_k: [1, 5, 50]

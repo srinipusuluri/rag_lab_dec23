@@ -1,0 +1,8 @@
+title: "E4 · Hybrid weighting alpha (0=BM25 .. 1=dense)"
+question: "Where on the sparse-dense axis does hybrid retrieval peak?"
+split: all
+baseline: "alpha=0.0"
+seeds: [0]
+base: {generation.abstain_threshold: 0.0, loader_id: pdf_pdfplumber_font, retrieval.method: hybrid_weighted, chunker.strategy: recursive, chunker.size: 300, chunker.overlap: 40, retrieval.k: 3}
+grid:
+  retrieval.alpha: [0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0]

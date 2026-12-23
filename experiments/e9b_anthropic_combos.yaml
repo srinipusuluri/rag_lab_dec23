@@ -1,0 +1,9 @@
+title: "E9b · Anthropic LLMs × embedding (needs ANTHROPIC_API_KEY; sends handbook text to the API)"
+question: "Same grid as E9 with Anthropic generation. Anthropic offers no embedding model, so embeddings are LSA or local Ollama."
+split: test
+baseline: "llm=mock | embedding=lsa"
+seeds: [0]
+base: {generation.abstain_threshold: 0.0, generation.temperature: 0.0, loader_id: pdf_pdfplumber_font, chunker.strategy: recursive, chunker.size: 300, chunker.overlap: 40, retrieval.method: dense, retrieval.k: 3}
+grid:
+  llm: ["mock|", "anthropic|claude-haiku-5-5", "anthropic|claude-sonnet-5-5"]
+  retrieval.embedding: ["lsa", "ollama:nomic-embed-text:latest"]

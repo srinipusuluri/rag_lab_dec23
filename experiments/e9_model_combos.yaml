@@ -1,0 +1,9 @@
+title: "E9 · LLM × embedding combinations (local Ollama + offline) — TEST split"
+question: "Do a real local LLM and a neural embedding model change retrieval and answer quality versus the offline mock + LSA baseline?"
+split: test
+baseline: "llm=mock | embedding=lsa"
+seeds: [0]
+base: {generation.abstain_threshold: 0.0, generation.temperature: 0.0, loader_id: pdf_pdfplumber_font, chunker.strategy: recursive, chunker.size: 300, chunker.overlap: 40, retrieval.method: dense, retrieval.k: 3}
+grid:
+  llm: ["mock|", "ollama|llama3.2:3b", "ollama|llama3.1:8b", "ollama|phi3:latest", "ollama|qwen3:8b"]
+  retrieval.embedding: ["lsa", "ollama:nomic-embed-text:latest"]

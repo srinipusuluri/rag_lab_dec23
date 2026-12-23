@@ -1,0 +1,9 @@
+title: "E7 · Sample set v2: paraphrase robustness"
+question: "Do conclusions from gold v1 hold on a second, paraphrased/novel question set?"
+gold: sample_v2
+split: all
+baseline: "method=bm25"
+seeds: [0]
+base: {generation.abstain_threshold: 0.0, loader_id: pdf_pdfplumber_font, chunker.strategy: recursive, chunker.size: 300, chunker.overlap: 40, retrieval.k: 3}
+grid:
+  retrieval.method: [bm25, dense, hybrid_rrf, multi_query, rerank]

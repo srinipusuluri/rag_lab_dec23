@@ -1,0 +1,10 @@
+title: "R3 · Retrieval methods (real report, offline LSA as the dense model, k=3)"
+question: "Sparse vs dense vs hybrid vs hierarchical, MMR, multi-query, rerank, HyDE on real text."
+gold: real_ai_index_v1
+split: all
+baseline: "method=bm25"
+metrics: [hit@3, mrr]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, generation.abstain_threshold: 0.0, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.k: 3}
+grid:
+  retrieval.method: [bm25, tfidf, dense, hybrid_rrf, hybrid_weighted, hierarchical, mmr, multi_query, rerank, hyde]

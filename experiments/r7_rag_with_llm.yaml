@@ -1,0 +1,11 @@
+title: "R7 · Top-k chunks x chunk size with a real LLM (llama3.1:8b)"
+question: "How do context size and chunk size change end-to-end answers?"
+gold: real_ai_index_v1
+split: all
+baseline: "size=500 | k=3"
+metrics: [contains, f1]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.method: hybrid_rrf, retrieval.embedding: "ollama:nomic-embed-text:latest", retrieval.k: 3, llm: "ollama|llama3.1:8b", generation.temperature: 0.0}
+grid:
+  chunker.size: [200, 500]
+  retrieval.k: [1, 3, 5, 8]

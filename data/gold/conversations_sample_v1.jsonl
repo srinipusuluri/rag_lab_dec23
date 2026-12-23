@@ -1,0 +1,6 @@
+{"id": "c01", "turns": [{"user": "What sub-teams are there?"}, {"user": "What does the second one do?", "expect": "Code team"}]}
+{"id": "c02", "turns": [{"user": "Who can waive the dues?"}, {"user": "How much are they?", "expect": "dues"}]}
+{"id": "c03", "turns": [{"user": "When are meetings?"}, {"user": "And the extra session?", "expect": "meetings"}]}
+{"id": "c04", "turns": [{"user": "What sub-teams are there?"}, {"user": "How much are yearly dues?"}, {"user": "When are meetings?"}, {"user": "What does the last one do?", "expect": "Outreach team"}]}
+{"id": "c05", "turns": [{"user": "What is the maximum robot weight?"}, {"user": "And how big can it be?", "expect": "weight"}]}
+{"id": "c06", "turns": [{"user": "Remember I'm on the Outreach team."}, {"user": "What does my team do?", "expect": "Outreach", "new_thread": true}]}

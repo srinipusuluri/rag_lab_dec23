@@ -1,0 +1,9 @@
+title: "E1 · Loader/parser variants (identical content)"
+question: "Does the parser matter when the underlying content is identical?"
+split: all
+baseline: "loader=sample_pdf:pdf_pypdf_page | method=bm25"
+seeds: [0]
+base: {generation.abstain_threshold: 0.0, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.k: 4}
+grid:
+  loader: [sample_pdf|pdf_pypdf_page, sample_pdf|pdf_pypdf_layout, sample_pdf|pdf_pdfminer, sample_pdf|pdf_pdfplumber_font, gen_pdf|pdf_pypdf_page, gen_docx|docx_paragraphs, gen_docx|docx_styles, gen_txt|txt_raw, gen_txt|txt_paragraphs, gen_html|html_bs4_text, gen_html|html_structure, gen_html|html_markdownify, gen_csv|csv_row_per_doc, gen_csv|csv_row_kv, gen_csv|csv_whole_table, gen_json|json_flatten, gen_json|json_jsonpath, gen_json|json_raw]
+  retrieval.method: [bm25, hybrid_rrf]

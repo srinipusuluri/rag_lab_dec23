@@ -1,0 +1,10 @@
+title: "R14 · LLM query rewriting and LLM reranking: with vs without (llama3.1:8b)"
+question: "Do an LLM query rewriter, an LLM reranker and LLM-written HyDE passages beat plain hybrid retrieval, end to end?"
+gold: real_ai_index_v1
+split: all
+baseline: "method=hybrid_rrf"
+metrics: [contains, f1, hit@3, mrr]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.embedding: "ollama:nomic-embed-text:latest", retrieval.k: 3, llm: "ollama|llama3.1:8b", generation.temperature: 0.0}
+grid:
+  retrieval.method: [hybrid_rrf, multi_query, rerank, rerank_llm, hyde]

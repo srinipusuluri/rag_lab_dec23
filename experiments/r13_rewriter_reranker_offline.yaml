@@ -1,0 +1,11 @@
+title: "R13 · Query rewriting and reranking, offline implementations: with vs without"
+question: "Do the offline query rewriter (synonym table), pseudo-HyDE and the feature reranker beat plain hybrid retrieval?"
+gold: real_ai_index_v1
+split: all
+baseline: "method=hybrid_rrf | embedding=lsa"
+metrics: [hit@3, mrr]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, generation.abstain_threshold: 0.0, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.k: 3}
+grid:
+  retrieval.method: [hybrid_rrf, multi_query, rerank, hyde]
+  retrieval.embedding: ["lsa", "ollama:nomic-embed-text:latest"]

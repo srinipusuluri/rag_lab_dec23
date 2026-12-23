@@ -1,0 +1,11 @@
+title: "R2a · Chunk size x overlap (real report)"
+question: "How do chunk size and overlap change retrieval quality?"
+gold: real_ai_index_v1
+split: all
+baseline: "size=400 | overlap_pct=0"
+metrics: [hit@3, mrr]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, generation.abstain_threshold: 0.0, chunker.strategy: recursive, retrieval.method: hybrid_rrf, retrieval.k: 3}
+grid:
+  chunker.size: [100, 200, 400, 800, 1600]
+  chunker.overlap_pct: [0, 15, 30]

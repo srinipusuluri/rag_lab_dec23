@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is RAG and how does it work?</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2030;--mut:#5d6578;--line:#d9deea;--blue:#1f5fbf;--green:#1b8a4b;--purple:#6c4bc4;--amber:#d9822b}
+@media(prefers-color-scheme:dark){:root{--bg:#12141b;--card:#1b1e28;--ink:#e6e8ef;--mut:#9aa1b4;--line:#2d3240;--blue:#6b9bff;--green:#4cc58a;--purple:#b09cf0;--amber:#f0a45d}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0f2f66,#2c4fd0);color:#fff;padding:46px 20px;text-align:center}header h1{margin:0 0 8px;font-size:38px}header p{max-width:760px;margin:6px auto;font-size:18px;opacity:.95}
+.wrap{max-width:1100px;margin:0 auto;padding:10px 20px 80px}h2{font-size:25px;margin:44px 0 8px}h3{margin:0 0 6px}.lead{color:var(--mut);margin:0 0 14px}
+nav{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:14px}nav a{color:#fff;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.flow{border-radius:14px;overflow:hidden;border:2px solid var(--c)}.flow.f1{--c:var(--blue)}.flow.f2{--c:var(--green)}
+.flow>h3{background:var(--c);color:#fff;margin:0;padding:12px 14px;font-size:18px}.flow>p{margin:0;padding:8px 14px;color:var(--mut);font-size:14px;background:var(--card)}
+.step{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);position:relative}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.step b{display:block}.step span{color:var(--mut);font-size:14px}.step .knob{display:inline-block;margin-top:4px;font-size:12px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.kb{margin:14px auto;max-width:360px;border:2px solid var(--purple);border-radius:16px;padding:14px;background:color-mix(in srgb,var(--purple) 10%,var(--card));text-align:center}
+.kb ul{list-style:none;padding:0;margin:8px 0 0;text-align:left}.kb li{border:1px solid var(--line);background:var(--card);padding:5px 10px;border-radius:8px;margin:5px 0;font-size:14px}
+.e2e{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}.e2e .b{flex:1;min-width:140px;text-align:center;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:14px}.e2e .a{color:var(--mut);font-size:22px}
+.b1{border-color:var(--blue)!important}.b2{border-color:var(--purple)!important}.b3{border-color:var(--green)!important}
+.take{background:color-mix(in srgb,var(--amber) 12%,var(--card));border:1px solid var(--amber);border-radius:14px;padding:14px 18px}.take li{margin:5px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--bg);color:var(--mut)}
+img.fig{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}code{background:var(--bg);padding:1px 6px;border-radius:4px;font:13px ui-monospace,Menlo,monospace}
+.ex{border-left:4px solid var(--blue);background:var(--card);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}.bad{color:#d6453d}.good{color:var(--green)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:14px}footer a{color:var(--blue)}
+</style></head><body>
+<header><h1>What is RAG, and how does it work?</h1>
+<p>Retrieval-Augmented Generation lets a language model answer from <em>your</em> documents: it looks up the relevant passages first, then writes an answer grounded in them, with sources.</p>
+<nav><a href="#why">Why RAG</a><a href="#diagram">The diagram</a><a href="#offline">Flow 1 · Indexing</a><a href="#online">Flow 2 · Query</a><a href="#example">Worked example</a><a href="#knobs">Where it goes wrong</a><a href="product.html">Product</a><a href="arch.html">Architecture</a><a href="whitepaper.html">Whitepaper</a></nav></header>
+<div class="wrap">
+
+<h2 id="why">The idea in 30 seconds</h2>
+<div class="two"><div class="card"><h3>Without RAG</h3><p>An LLM only knows what was in its training data. Ask about your internal handbook, last week's policy or a private PDF and it will guess, or confidently make something up.</p></div>
+<div class="card"><h3>With RAG</h3><p>Before answering, the system <b>retrieves</b> the few passages most relevant to the question, <b>augments</b> the prompt with them, and the LLM <b>generates</b> an answer from that context, citing where it came from.</p></div></div>
+<p class="lead" style="margin-top:12px"><b>R</b>etrieve → <b>A</b>ugment → <b>G</b>enerate. RAG has <b>two flows</b>: an offline one that prepares the knowledge, and an online one that answers questions.</p>
+
+<h2 id="diagram">The complete flow</h2>
+<img class="fig" src="rag-flow.png" alt="RAG complete flow diagram: Flow 1 Document Indexing Pipeline (offline) with eight steps, a Vector Database in the middle, Flow 2 Query and Generation Pipeline (online) with eight steps, an end-to-end architecture strip and key takeaways">
+
+<h2 id="offline">Flow 1 · Document indexing <small style="color:var(--mut)">(offline)</small></h2>
+<p class="lead">Runs when documents are added or updated. Builds the knowledge base.</p>
+<div class="two">
+<div class="flow f1"><h3>Document Indexing Pipeline</h3><p>Build the knowledge base</p>
+<div class="step"><div class="n">1</div><div><b>Load documents</b><span>PDF, DOCX, Excel, CSV, HTML, databases</span><br><i class="knob">RAG Lab: 17 loaders across pdf/docx/txt/html/csv/json</i></div></div>
+<div class="step"><div class="n">2</div><div><b>Parse / extract</b><span>Text, tables, headings, pages (OCR if needed)</span><br><i class="knob">RAG Lab: Parser inspector</i></div></div>
+<div class="step"><div class="n">3</div><div><b>Clean &amp; normalize</b><span>Remove noise, fix formatting, preserve structure</span><br><i class="knob">RAG Lab: html naive vs structure-aware</i></div></div>
+<div class="step"><div class="n">4</div><div><b>Chunking</b><span>Split into smaller meaningful chunks (e.g. 500–1,000 tokens) with overlap</span><br><i class="knob">RAG Lab: strategy · size · overlap</i></div></div>
+<div class="step"><div class="n">5</div><div><b>Tokenization</b><span>Convert text to tokens for model processing and limits</span><br><i class="knob">RAG Lab: BM25 tokenizer (stemming, hyphen joining)</i></div></div>
+<div class="step"><div class="n">6</div><div><b>Embedding model</b><span>Turn each chunk into a numeric vector (e.g. 1,536 dimensions)</span><br><i class="knob">RAG Lab: LSA offline · neural embeddings optional</i></div></div>
+<div class="step"><div class="n">7</div><div><b>Indexing</b><span>Build a searchable index (HNSW, IVF, …)</span><br><i class="knob">RAG Lab: in-memory numpy / BM25 index</i></div></div>
+<div class="step"><div class="n">8</div><div><b>Vector database (knowledge base)</b><span>Vectors + chunk text + metadata (Chroma, Pinecone, FAISS, Weaviate, pgvector)</span></div></div>
+</div>
+<div>
+<div class="kb"><h3>Vector database · knowledge base</h3><ul><li>🔢 Embedding (vector)</li><li>📄 Chunk text</li><li>🏷 Metadata (source, page, section)</li><li>🆔 Document / chunk ID</li></ul></div>
+<div class="card"><h3>Why each step matters</h3><ul><li><b>Parsing decides what the system can ever find.</b> If a heading is separated from its paragraph at a page break, the paragraph loses its context for good.</li><li><b>Chunking decides what a “match” looks like.</b> Too small and facts are cut in half; too large and the relevant sentence is diluted.</li><li><b>Embeddings decide “similar”.</b> The same model must embed questions later.</li></ul></div></div>
+</div>
+
+<h2 id="online">Flow 2 · Query &amp; generation <small style="color:var(--mut)">(online)</small></h2>
+<p class="lead">Runs on every question. Answers using the retrieved knowledge.</p>
+<div class="flow f2"><h3>Query &amp; Generation Pipeline</h3><p>Answer a user's question using retrieved knowledge</p>
+<div class="step"><div class="n">1</div><div><b>User question</b><span>“How does Salesforce Omni-Channel distribute cases?”</span></div></div>
+<div class="step"><div class="n">2</div><div><b>Query processing (optional)</b><span>Rewrite, expand or classify the question</span><br><i class="knob">RAG Lab: multi-query · HyDE · memory rewrite (Tab 2)</i></div></div>
+<div class="step"><div class="n">3</div><div><b>Query embedding</b><span>Convert the question to a vector using the <em>same</em> embedding model</span><br><i class="knob">RAG Lab: dense / LSA</i></div></div>
+<div class="step"><div class="n">4</div><div><b>Vector search (similarity)</b><span>Compare the query vector with stored vectors (cosine similarity)</span><br><i class="knob">RAG Lab: bm25 · dense · hybrid RRF / weighted</i></div></div>
+<div class="step"><div class="n">5</div><div><b>Top-K retrieval</b><span>Take the K most relevant chunks (e.g. top 3)</span><br><i class="knob">RAG Lab: retrieval k · MMR · rerank · hierarchical</i></div></div>
+<div class="step"><div class="n">6</div><div><b>Augment prompt</b><span>System instructions + user question + retrieved chunks (context)</span></div></div>
+<div class="step"><div class="n">7</div><div><b>LLM generation</b><span>The LLM (GPT, Claude, …) writes the answer using the context</span><br><i class="knob">RAG Lab: temperature · top-p · top-k · abstain threshold</i></div></div>
+<div class="step"><div class="n">8</div><div><b>Final answer</b><span>Grounded response with source references / citations</span><br><i class="knob">RAG Lab: citations + faithfulness metric</i></div></div>
+</div>
+
+<h2>End to end</h2>
+<div class="e2e"><div class="b b1"><b>Documents</b></div><span class="a">→</span>
+<div class="b b1"><b>Indexing (offline)</b><br>Load → Parse → Chunk → Embed → Index</div><span class="a">→</span>
+<div class="b b2"><b>Vector database</b><br>knowledge base</div><span class="a">⇄</span>
+<div class="b b3"><b>Retrieval &amp; generation (online)</b><br>Question → Embed → Search → Retrieve → Augment → Generate</div><span class="a">→</span>
+<div class="b"><b>Answer</b><br>with sources</div></div>
+
+<h2>Key takeaways</h2>
+<div class="take"><ul>
+<li><b>Two flows:</b> offline indexing and online query &amp; generation.</li>
+<li><b>Embeddings are created twice:</b> for document chunks (offline) and for the user's question (online), by the same model.</li>
+<li><b>Retrieval uses similarity search</b> (e.g. cosine similarity) to find the top-K relevant chunks.</li>
+<li><b>Augmentation</b> adds the retrieved context to the prompt.</li>
+<li><b>The LLM generates a grounded answer</b> with citations.</li></ul></div>
+
+<h2 id="example">Worked example (the sample handbook)</h2>
+<p class="lead">The same eight steps, using the fictional Circuit Owls handbook that ships with RAG Lab.</p>
+<div class="ex"><b>Question:</b> “How much are yearly dues?”</div>
+<table><thead><tr><th>Step</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Index</td><td>The PDF is parsed, split into ~300–400 character chunks (one of them: “…Yearly dues are 40 dollars, which pay for a team shirt and snacks…”), indexed with BM25 and LSA vectors.</td></tr>
+<tr><td>Retrieve</td><td>The question becomes tokens <code>yearly</code>, <code>due</code>; BM25 scores that chunk highest; the dense score agrees; RRF fuses them.</td></tr>
+<tr><td>Augment</td><td>The top chunks are placed in the prompt: “Answer only from the context; say ‘Not in the handbook’ otherwise.”</td></tr>
+<tr><td>Generate</td><td class="good">“Yearly dues are 40 dollars, which pay for a team shirt and snacks.” + citation of the chunk id.</td></tr></tbody></table>
+<div class="ex"><b>Vocabulary mismatch:</b> “What is the <b>membership fee</b>?” — the document says “dues”. <span class="bad">Pure keyword search finds nothing and the bot abstains.</span> <span class="good">Dense retrieval or query expansion bridges the gap.</span> Try both in the RAG Lab Compare tab.</div>
+
+<h2 id="knobs">Where RAG goes wrong, and what to tune</h2>
+<table><thead><tr><th>Symptom</th><th>Likely cause</th><th>What to change</th></tr></thead><tbody>
+<tr><td>Right document, wrong or missing passage</td><td>Chunks too big or too small; fact split across a boundary</td><td>Chunk size, overlap, strategy (sentence / section)</td></tr>
+<tr><td>Answer misses a heading's content</td><td>Parser separated heading from body (e.g. PDF page break)</td><td>Structure-aware loader</td></tr>
+<tr><td>Irrelevant boilerplate in results</td><td>Navigation / footer indexed</td><td>Clean &amp; normalize step; structure-aware HTML loader</td></tr>
+<tr><td>Exact terms (IDs, numbers) not found</td><td>Dense-only retrieval blurs exact tokens</td><td>Add BM25 / hybrid</td></tr>
+<tr><td>Synonyms not found</td><td>Keyword-only retrieval</td><td>Dense, multi-query, HyDE</td></tr>
+<tr><td>Near-duplicate chunks fill top-K</td><td>High overlap, no diversity</td><td>MMR, lower overlap</td></tr>
+<tr><td>Confident but unsupported answer</td><td>Context lacks the answer; temperature too high</td><td>Abstain threshold, lower temperature, faithfulness checks</td></tr>
+<tr><td>Follow-up (“the second one”) fails</td><td>No conversational memory</td><td>Query rewriting with entity / buffer memory (Tab 2)</td></tr></tbody></table>
+
+<h2>Try it</h2>
+<div class="card">Open the <a href="http://localhost:5173">RAG Lab</a> UI: change one control on Tab 1, watch the retrieved chunks and answer change; use Tab 3 to measure the effect with confidence intervals. See the <a href="whitepaper.html">whitepaper</a> for the measured results.</div>
+</div>
+<footer><a href="product.html">Product</a> · <a href="arch.html">Architecture</a> · <a href="whitepaper.html">Whitepaper</a> · Diagram from the supplied slide, “RAG (Retrieval Augmented Generation) – Complete Flow”</footer>
+</body></html>

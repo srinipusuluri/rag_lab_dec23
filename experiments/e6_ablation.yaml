@@ -1,0 +1,10 @@
+title: "E6 · Ablation of the best pipeline"
+question: "Which component removal hurts most?"
+split: all
+baseline: "loader=sample_pdf:pdf_pypdf_page | overlap_pct=0 | method=bm25"
+seeds: [0]
+base: {generation.abstain_threshold: 0.0, loader_id: pdf_pdfplumber_font, chunker.strategy: recursive, chunker.size: 300, chunker.overlap: 40, retrieval.method: hybrid_rrf, retrieval.k: 4}
+grid:
+  loader: [sample_pdf|pdf_pdfplumber_font, sample_pdf|pdf_pypdf_page]
+  chunker.overlap_pct: [0, 15]
+  retrieval.method: [bm25, hybrid_rrf, rerank]

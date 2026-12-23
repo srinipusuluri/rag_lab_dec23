@@ -1,0 +1,11 @@
+title: "R12 · MMR lambda (1 = pure relevance, 0 = pure diversity)"
+question: "Does diversifying retrieved chunks help on factoid questions?"
+gold: real_ai_index_v1
+split: all
+baseline: "embedding=lsa | mmr_lambda=1.0"
+metrics: [hit@3, mrr]
+seeds: [0]
+base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, generation.abstain_threshold: 0.0, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.method: mmr, retrieval.k: 3}
+grid:
+  retrieval.embedding: ["lsa", "ollama:nomic-embed-text:latest"]
+  retrieval.mmr_lambda: [0.0, 0.25, 0.5, 0.75, 1.0]
