@@ -1,4 +1,4 @@
-title: "R10 · Top-k sampling x LLM at temperature 0.7"
+title: "R10 · Top-k sampling (llama3.1:8b) at temperature 0.7"
 question: "Does capping the candidate set (top-k) change answer accuracy for each local LLM?"
 gold: real_ai_index_v1
 split: all
@@ -7,5 +7,5 @@ metrics: [contains, f1]
 seeds: [0]
 base: {doc_ids: [up_ai_index_2026_ch4_pdf], loader_id: pdf_pypdf_page, chunker.strategy: recursive, chunker.size: 400, chunker.overlap: 60, retrieval.method: hybrid_rrf, retrieval.embedding: "ollama:nomic-embed-text:latest", retrieval.k: 3, generation.temperature: 0.7, generation.top_p: 1.0}
 grid:
-  llm: ["ollama|llama3.2:3b", "ollama|llama3.1:8b", "ollama|qwen3:8b"]
+  llm: ["ollama|llama3.1:8b"]
   generation.top_k: [1, 10, 50]

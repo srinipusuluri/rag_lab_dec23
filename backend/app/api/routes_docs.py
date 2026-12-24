@@ -111,6 +111,32 @@ def chunk_ep(req: ChunkRequest):
     ch = chunk(docs, req.chunker)
     return dict(chunks=ch, stats=chunk_stats(ch, req.chunker.size))
 
+def _hints(chunks, n=6):
+    """Starter questions built from the chunked document: section titles first, then each chunk's most distinctive terms (TF-IDF)."""
+    import math, re
+    from collections import Counter
+    tok = lambda t: [w for w in re.findall(r"[a-z][a-z\-]{3,}", t.lower())]
+    stop = set("this that with from have been were will would their there which these those about into than then also such more most other when what your they them only over under each between during while where".split())
+    toks = [[w for w in tok(c["text"]) if w not in stop] for c in chunks]
+    df = Counter(w for t in toks for w in set(t)); N = max(len(chunks), 1)
+    out, seen = [], set()
+    for c in chunks:
+        sec = (c.get("section") or "").strip()
+        if 3 < len(sec) < 70 and sec.lower() not in seen:
+            seen.add(sec.lower()); out.append(f"What does the \u201c{sec}\u201d section say?")
+    step = max(len(chunks) // max(n, 1), 1)
+    for i in range(0, len(chunks), step):
+        tf = Counter(toks[i]); sc = sorted(tf, key=lambda w: -tf[w] * math.log(1 + N / df[w]))[:2]
+        if len(sc) == 2: out.append(f"What does the document say about {sc[0]} and {sc[1]}?")
+    out = out[:n - 1] if len(out) >= n else out
+    out.append("What is the CEO's favourite colour?  (not in the document \u2014 should abstain)")
+    return out[:n]
+
+@r.post("/suggest")
+def suggest(req: ChunkRequest):
+    ch = chunk_ep(req)["chunks"]
+    return dict(hints=_hints(ch))
+
 @r.post("/chat")
 def chat(req: ChatRequest):
     try: return pipeline.run_rag(req.question, req.config, req.history)

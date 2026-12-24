@@ -1,0 +1,23 @@
+a,b,metric,n,delta,ci_lo,ci_hi,p,test,p_holm
+embedding=lsa | alpha=0.2,embedding=lsa | alpha=0.0,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+embedding=lsa | alpha=0.4,embedding=lsa | alpha=0.0,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+embedding=lsa | alpha=0.6,embedding=lsa | alpha=0.0,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+embedding=lsa | alpha=0.8,embedding=lsa | alpha=0.0,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+embedding=lsa | alpha=1.0,embedding=lsa | alpha=0.0,hit@3,47,-0.02127659574468085,-0.06382978723404255,0.0,1.0,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=0.0,embedding=lsa | alpha=0.0,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=0.2,embedding=lsa | alpha=0.0,hit@3,47,0.06382978723404255,0.0,0.14893617021276595,0.25,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=0.4,embedding=lsa | alpha=0.0,hit@3,47,0.06382978723404255,0.0,0.14893617021276595,0.25,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=0.6,embedding=lsa | alpha=0.0,hit@3,47,0.06382978723404255,0.0,0.14893617021276595,0.25,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=0.8,embedding=lsa | alpha=0.0,hit@3,47,0.0851063829787234,0.02127659574468085,0.1702127659574468,0.125,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=1.0,embedding=lsa | alpha=0.0,hit@3,47,0.10638297872340426,0.02127659574468085,0.19148936170212766,0.0625,mcnemar,0.6875
+embedding=lsa | alpha=0.2,embedding=lsa | alpha=0.0,mrr,47,0.005496453900709219,-0.0014184397163120577,0.015425531914893618,0.3103379324135173,permutation,1.0
+embedding=lsa | alpha=0.4,embedding=lsa | alpha=0.0,mrr,47,0.011431948665991221,-0.03291983282674773,0.0575327169875042,0.7250549890021996,permutation,1.0
+embedding=lsa | alpha=0.6,embedding=lsa | alpha=0.0,mrr,47,-0.002811550151975686,-0.06365248226950355,0.05640957446808509,0.8884223155368927,permutation,1.0
+embedding=lsa | alpha=0.8,embedding=lsa | alpha=0.0,mrr,47,-0.02107396149949342,-0.0911104778790949,0.044471251266464,0.5124975004999001,permutation,1.0
+embedding=lsa | alpha=1.0,embedding=lsa | alpha=0.0,mrr,47,-0.0412613981762918,-0.12241155859506923,0.038283941236068854,0.3243351329734053,permutation,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=0.0,embedding=lsa | alpha=0.0,mrr,47,0.0,0.0,0.0,1.0,permutation,1.0
+embedding=ollama:nomic-embed-text:latest | alpha=0.2,embedding=lsa | alpha=0.0,mrr,47,0.02624113475177305,0.002836879432624113,0.0624113475177305,0.1249750049990002,permutation,0.9998000399920016
+embedding=ollama:nomic-embed-text:latest | alpha=0.4,embedding=lsa | alpha=0.0,mrr,47,0.04789766970618035,0.012436676798378924,0.09432624113475178,0.015396920615876825,permutation,0.15396920615876825
+embedding=ollama:nomic-embed-text:latest | alpha=0.6,embedding=lsa | alpha=0.0,mrr,47,0.07874873353596759,0.029127406281661602,0.13865374873353595,0.0009998000399920016,permutation,0.010997800439912017
+embedding=ollama:nomic-embed-text:latest | alpha=0.8,embedding=lsa | alpha=0.0,mrr,47,0.07358156028368795,0.008333333333333337,0.14326684397163114,0.03999200159968006,permutation,0.3599280143971206
+embedding=ollama:nomic-embed-text:latest | alpha=1.0,embedding=lsa | alpha=0.0,mrr,47,0.0448581560283688,-0.04167996453900709,0.13333776595744676,0.3339332133573285,permutation,1.0

@@ -1,0 +1,15 @@
+a,b,metric,n,delta,ci_lo,ci_hi,p,test,p_holm
+method=hybrid_rrf | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,hit@3,47,0.10638297872340426,0.02127659574468085,0.19148936170212766,0.0625,mcnemar,0.4375
+method=multi_query | embedding=lsa,method=hybrid_rrf | embedding=lsa,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+method=multi_query | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,hit@3,47,0.0851063829787234,0.02127659574468085,0.1702127659574468,0.125,mcnemar,0.75
+method=rerank | embedding=lsa,method=hybrid_rrf | embedding=lsa,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+method=rerank | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,hit@3,47,0.0,0.0,0.0,1.0,mcnemar,1.0
+method=hyde | embedding=lsa,method=hybrid_rrf | embedding=lsa,hit@3,47,-0.0425531914893617,-0.10638297872340426,0.0,0.5,mcnemar,1.0
+method=hyde | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,hit@3,47,0.06382978723404255,-0.02127659574468085,0.14893617021276595,0.375,mcnemar,1.0
+method=hybrid_rrf | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,mrr,47,0.07553191489361702,0.014361702127659576,0.1418439716312057,0.022595480903819236,permutation,0.15816836632673464
+method=multi_query | embedding=lsa,method=hybrid_rrf | embedding=lsa,mrr,47,0.014893617021276596,0.0,0.04397163120567376,0.5036992601479704,permutation,1.0
+method=multi_query | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,mrr,47,0.058747044917257685,0.006263297872340423,0.11524822695035461,0.03779244151169766,permutation,0.22675464907018594
+method=rerank | embedding=lsa,method=hybrid_rrf | embedding=lsa,mrr,47,-0.03167848699763593,-0.09829343971631208,0.034991134751773005,0.4217156568686263,permutation,1.0
+method=rerank | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,mrr,47,-0.03058932792975346,-0.09765324214792302,0.03587977034785539,0.4407118576284743,permutation,1.0
+method=hyde | embedding=lsa,method=hybrid_rrf | embedding=lsa,mrr,47,-0.03966565349544073,-0.10514564336372849,0.01844034954407294,0.21195760847830433,permutation,1.0
+method=hyde | embedding=ollama:nomic-embed-text:latest,method=hybrid_rrf | embedding=lsa,mrr,47,-0.03171225937183385,-0.10354609929078015,0.035107016210739604,0.3795240951809638,permutation,1.0

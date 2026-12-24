@@ -21,7 +21,7 @@ Requirements: Python 3.11+ (developed on 3.14), Node 20+ (developed on 24). Set 
 | **Chatbot & Hyperparameters** | Ask questions over a document and change every knob. Sub-tabs: *Chatbot* (answer, retrieved chunks with the **matched words highlighted**, per-method score bars, sampling trace, per-token probabilities for real LLMs when the provider returns them), *Parser inspector* (compare how each loader parses the same file), *Compare runs* (one question, one parameter varied, each column with a red note explaining how that value affects the result). Hover the ⓘ next to any control for what it does and what each value means. |
 | **Memory** | The LangGraph graph (load memory → rewrite query → retrieve/generate → update memory), seven memory types (none, window, buffer, summary, entity, semantic, combo), state and checkpoint history, and a demo matrix. |
 | **Evals** | Gold sets, one-click experiments, a leaderboard with 95% confidence intervals, Holm-corrected significance tests, a **Model combinations** panel (LLM × embedding grid), and CSV/PNG exports. |
-| **Architecture / Code / Product / What is RAG / Whitepapers** | The project's HTML documents shown inside the app. |
+| **Architecture / Code / Product / What is RAG / Whitepaper** | The project's HTML documents shown inside the app. |
 
 ### Models and keys
 
@@ -35,19 +35,19 @@ Requirements: Python 3.11+ (developed on 3.14), Node 20+ (developed on 24). Set 
 Experiments are YAML files in `experiments/`; each declares a gold set, a baseline and a grid of settings. Results go to `results/<experiment>-<timestamp>/` (`summary.csv`, `per_question.csv`, `significance.csv`, `timings.csv`, `manifest.json`, figures).
 
 ```bash
-make sweep EXP=e3_methods     # one experiment (or EXP=all)
-make gold-real                # (re)build + verify the real-data question set
+make gold-real                # (re)build + verify the real-data question set from the PDF
 make sweep-real               # R1–R14: real report + Ollama models (slow: hours)
-make paper                    # whitepaper.html            (demo handbook, E1–E9)
-make paper-real               # whitepaper_real.html       (real report, R1–R14)
+make paper                    # whitepaper.html (all numbers read from results/)
+make pdf                      # whitepaper.pdf via headless Chrome
+make sweep EXP=e3_methods     # developer experiments on the fictional sample handbook (not in the paper)
 ```
 
-| Series | Corpus | Generators | Questions |
-|---|---|---|---|
-| **E1–E9** | `data/source/handbook.pdf` – a **fictional** club handbook, used as a demo and for regression tests | offline mock; Ollama in E9 | `data/gold/gold_v1.jsonl` (36), `gold_sample_v2.jsonl` (24) |
-| **R1–R14** | **Real**: *AI Index Report 2026*, chapter 4 (Stanford HAI), `data/uploads/ai_index_2026_ch4.pdf` | Ollama llama3.2:3b, llama3.1:8b, qwen3:8b | `data/gold/gold_real_ai_index_v1.jsonl` (53; 47 answerable, 6 unanswerable) |
+| Series | Corpus | Generators | Questions | In the whitepaper? |
+|---|---|---|---|---|
+| **R1–R14** | **Real**: *AI Index Report 2026*, chapter 4 (Stanford HAI), `data/uploads/ai_index_2026_ch4.pdf` | offline mock for retrieval-only runs; Ollama llama3.2:3b, llama3.1:8b, qwen3:8b for answer metrics | `data/gold/gold_real_ai_index_v1.jsonl` (53; 47 answerable, 6 unanswerable) | **Yes – the only results reported** |
+| E1–E9 | `data/source/handbook.pdf`, a **fictional** club handbook | offline mock, Ollama | `gold_v1.jsonl`, `gold_sample_v2.jsonl` | No – regression/demo data used to develop and test the harness |
 
-R1–R14 cover: PDF parser, chunk size × overlap, chunking strategy, ten retrieval methods × k, LSA vs `nomic-embed-text`, temperature × LLM, top-p × top-k, top-p and top-k per LLM, hybrid weight α, MMR λ, query rewriter and reranker with vs without (offline and LLM versions), context size with a real LLM, and LLM × embedding combinations.
+R1–R14 cover: PDF parser, chunk size × overlap, chunking strategy, ten retrieval methods, LSA vs `nomic-embed-text`, temperature × LLM, top-p × top-k, top-p and top-k alone, hybrid weight α, MMR λ, query rewriter and reranker with vs without (offline and LLM versions), context size with a real LLM, and LLM × embedding combinations.
 
 ### How to read the results
 
@@ -63,15 +63,15 @@ backend/app/        FastAPI app: ingest/ chunking/ retrieval/ generation/ memory
 backend/tests/      pytest suite (regression tests for every validator finding)
 web/src/            React + TypeScript UI (tabs/Chat, Memory, Evals; components.tsx; App.tsx)
 web/public/docs/    links to the HTML documents shown in the UI
-experiments/        YAML experiment definitions (E1–E9b, R1–R14)
+experiments/        YAML experiment definitions (R1–R14 for the paper; E1–E9b developer sets)
 data/               sample handbook (+ generated formats), gold sets, uploads
-results/            experiment outputs (CSV, manifests, figures)
+results/            real-data experiment outputs (CSV, manifests); E-series and scratch outputs are git-ignored
 scripts/            dev server, format generator, gold-set builder, paper builders
 ```
 
 ## Documents
 
-[what-is-rag.html](what-is-rag.html) · [arch.html](arch.html) · [code.html](code.html) · [product.html](product.html) · [whitepaper_real.html](whitepaper_real.html) (real report + Ollama) · [whitepaper.html](whitepaper.html) (demo handbook)
+[what-is-rag.html](what-is-rag.html) · [arch.html](arch.html) · [code.html](code.html) · [product.html](product.html) · [whitepaper.html](whitepaper.html) · [whitepaper.pdf](whitepaper.pdf) (real report + local LLMs)
 
 ## Security notes
 

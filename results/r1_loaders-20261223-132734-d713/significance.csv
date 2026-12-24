@@ -1,0 +1,7 @@
+a,b,metric,n,delta,ci_lo,ci_hi,p,test,p_holm
+loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_layout,loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_page,hit@3,47,0.06382978723404255,-0.0425531914893617,0.1702127659574468,0.453125,mcnemar,0.90625
+loader=up_ai_index_2026_ch4_pdf:pdf_pdfminer,loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_page,hit@3,47,0.0851063829787234,0.0,0.19148936170212766,0.21875,mcnemar,0.65625
+loader=up_ai_index_2026_ch4_pdf:pdf_pdfplumber_font,loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_page,hit@3,47,0.02127659574468085,-0.06382978723404255,0.10638297872340426,1.0,mcnemar,1.0
+loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_layout,loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_page,mrr,47,0.0023049645390070934,-0.08333333333333334,0.08723404255319148,0.9590081983603279,permutation,1.0
+loader=up_ai_index_2026_ch4_pdf:pdf_pdfminer,loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_page,mrr,47,0.021335697399527176,-0.06595744680851065,0.10815602836879434,0.6476704659068186,permutation,1.0
+loader=up_ai_index_2026_ch4_pdf:pdf_pdfplumber_font,loader=up_ai_index_2026_ch4_pdf:pdf_pypdf_page,mrr,47,-0.0523049645390071,-0.11773492907801415,0.008156028368794326,0.11557688462307539,permutation,0.3467306538692262

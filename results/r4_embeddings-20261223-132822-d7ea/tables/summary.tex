@@ -1,0 +1,13 @@
+\begin{tabular}{lccccc}
+\hline
+Config & hit@3 & mrr & f1 & contains & abstain\_acc \\ \hline
+method=dense / embedding=lsa & 0.79 [0.66, 0.89] & 0.73 [0.62, 0.84] & 0.04 [0.03, 0.05] & 0.64 [0.51, 0.77] & 0.00 [0.00, 0.00] \\
+method=dense / embedding=ollama:nomic-embed-text:latest & 0.91 [0.83, 0.98] & 0.82 [0.72, 0.91] & 0.05 [0.04, 0.07] & 0.68 [0.55, 0.81] & 0.00 [0.00, 0.00] \\
+method=hybrid\_rrf / embedding=lsa & 0.81 [0.68, 0.91] & 0.78 [0.68, 0.89] & 0.04 [0.03, 0.05] & 0.64 [0.51, 0.77] & 0.00 [0.00, 0.00] \\
+method=hybrid\_rrf / embedding=ollama:nomic-embed-text:latest & 0.91 [0.83, 0.98] & 0.86 [0.77, 0.94] & 0.05 [0.04, 0.06] & 0.68 [0.55, 0.81] & 0.00 [0.00, 0.00] \\
+method=hybrid\_weighted / embedding=lsa & 0.81 [0.68, 0.91] & 0.79 [0.68, 0.88] & 0.04 [0.03, 0.05] & 0.64 [0.51, 0.77] & 0.00 [0.00, 0.00] \\
+method=hybrid\_weighted / embedding=ollama:nomic-embed-text:latest & 0.87 [0.77, 0.96] & 0.84 [0.74, 0.93] & 0.05 [0.04, 0.06] & 0.66 [0.53, 0.79] & 0.00 [0.00, 0.00] \\
+method=mmr / embedding=lsa & 0.79 [0.66, 0.89] & 0.73 [0.61, 0.83] & 0.04 [0.03, 0.05] & 0.60 [0.45, 0.72] & 0.00 [0.00, 0.00] \\
+method=mmr / embedding=ollama:nomic-embed-text:latest & 0.89 [0.81, 0.98] & 0.82 [0.71, 0.91] & 0.05 [0.04, 0.07] & 0.68 [0.55, 0.81] & 0.00 [0.00, 0.00] \\
+\hline
+\end{tabular}

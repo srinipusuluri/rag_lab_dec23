@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
 import { Bar, Err, Field, KeyBox, Marked, MatchLegend, TokenProbs, rowMatches, Select, Slider, pathSet } from '../components'
 import type { Catalog, ChatResp, Doc, Models, RagConfig } from '../types'
@@ -53,6 +53,9 @@ function ChatView(p: Props) {
   const [q, setQ] = useState('How much are yearly dues?'); const [log, setLog] = useState<{ q: string; r: ChatResp }[]>([])
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   const last = log[log.length - 1]?.r
+  const [hints, setHints] = useState<string[]>([]); const [pre, setPre] = useState<any>(null); const ck = JSON.stringify(p.cfg.chunker)
+  // once the document is parsed and chunked, offer starter questions drawn from its chunks
+  useEffect(() => { let live = true; setHints([]); setPre(null); api.chunk(p.cfg.doc_ids[0], p.cfg.loader_id, p.cfg.chunker).then((r: any) => { if (live) setPre(r) }).catch(() => {}); api.suggest(p.cfg.doc_ids[0], p.cfg.loader_id, p.cfg.chunker).then((r: any) => { if (live) setHints(r.hints) }).catch(() => {}); return () => { live = false } }, [p.cfg.doc_ids[0], p.cfg.loader_id, ck])
   const ask = async () => { if (busy) return; setBusy(true); setErr(''); try { const r = await api.chat(q, p.cfg); setLog([...log, { q, r }]) } catch (e: any) { setErr(e.message) } setBusy(false) }
   return (<div className="cols">
     <div className="sticky"><Controls {...p} /></div>
@@ -60,8 +63,8 @@ function ChatView(p: Props) {
       <div className="card"><h3>Chat over your document</h3>
         <div className="chat">{log.map((m, i) => <div key={i}><div className="msg u">{m.q}</div><div className="msg a">{m.r.answer}
           <div style={{ marginTop: 6 }}><span className={'badge ' + (m.r.abstained ? 'warn' : 'good')}>{m.r.abstained ? 'abstained' : 'answered'}</span> <span className="badge">{m.r.timings_ms.total} ms</span> <span className="badge">{m.r.n_chunks} chunks</span> <span className="badge">cfg {m.r.config_hash}</span> <span className="badge">{m.r.llm_backend}</span> <span className="badge">emb {(m.r as any).embedding ?? "lsa"}</span></div></div></div>)}
-          {!log.length && <div className="empty"><span className="big">🦉</span><b>Ask the handbook anything</b><div>Then change one control and ask again to see how the evidence and answer change.</div>
-          <div className="suggest">{['How much are yearly dues?', 'What is the membership fee?', 'Who is the club captain?', 'How heavy can the robot be?', 'What time does the club meet?'].map(x => <button key={x} onClick={() => setQ(x)}>{x}</button>)}</div></div>}</div>
+          {!log.length && <div className="empty"><span className="big">🦉</span><b>Ask your document anything</b><div>Then change one control and ask again to see how the evidence and answer change.</div>
+          <div className="suggest">{hints.length ? hints.map(x => <button key={x} onClick={() => setQ(x.replace(/\s+\(not in the document.*$/, ''))}>{x}</button>) : <span className="muted">Chunking the document to suggest questions…</span>}</div></div>}</div>
         <div className="row"><input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && ask()} /><button className="btn primary" disabled={busy} onClick={ask}>{busy ? <span className="spin" /> : 'Ask ➤'}</button></div>
         <Err e={err} />
         {last?.hints.map((h, i) => <div className="hint" key={i}>💡 {h}</div>)}{last?.notes.map((h, i) => <div className="hint" key={'n' + i}>ℹ {h}</div>)}
@@ -81,7 +84,13 @@ function ChatView(p: Props) {
         <div className="meta"><b>#{r.rank} {r.section ?? (r.page ? `page ${r.page}` : '')}</b><span>score {r.score.toFixed(3)}</span></div>
         {Object.entries(r.scores).map(([k, v]) => <div className="brow" key={k}><span>{k}</span><Bar value={Math.abs(v)} max={Math.max(...Object.values(r.scores).map(Math.abs)) || 1} /> <em>{v.toFixed(3)}</em></div>)}
         <div style={{ marginTop: 4 }}><Marked segs={r.segments} text={r.text} /></div>{r.parent_text && <details><summary>parent context</summary>{r.parent_text}</details>}</div>)}
-      {!last && <div className="hint">Retrieved chunks and per-method score breakdowns appear here.</div>}</div></div>
+      {!last && <div className="hint">Retrieved chunks and per-method score breakdowns appear here.</div>}</div>
+      <div className="card"><h3>Document chunks before ingest {pre && <span className="badge">{pre.stats.count} chunks</span>}</h3>
+        <div className="tip">What the index will contain for the current document, loader and chunker (strategy {p.cfg.chunker.strategy}, size {p.cfg.chunker.size}, overlap {p.cfg.chunker.overlap}). Change a control on the left and this list refreshes.</div>
+        {!pre && <div className="hint">Chunking…</div>}
+        {pre && <details open><summary>{pre.stats.count} chunks · mean {pre.stats.mean_len} chars · {pre.stats.pct_not_ending_sentence}% don’t end at a sentence — show / hide</summary>
+          <div className="scroll" style={{ maxHeight: 420 }}>{pre.chunks.map((c: any, i: number) => <div key={i} className="chunk" style={{ background: i % 2 ? 'var(--bg)' : 'transparent' }}><div className="meta"><span>#{i + 1} {c.section ?? (c.page ? `page ${c.page}` : '')}</span><span>{c.text.length} chars</span></div>{c.text}</div>)}</div></details>}
+      </div></div>
   </div>)
 }
 
@@ -89,14 +98,26 @@ function ParserInspector({ cfg, cat, docs }: Props) {
   const [docId, setDocId] = useState(cfg.doc_ids[0]); const fmt = docs.find(d => d.doc_id === docId)?.format
   const loaders = cat.formats.find(f => f.format === fmt)?.loaders ?? []
   const [sel, setSel] = useState<string[]>([]); const [res, setRes] = useState<any>(null); const [chunks, setChunks] = useState<Record<string, any>>({}); const [err, setErr] = useState('')
-  useEffect(() => { setSel(loaders.slice(0, 3).map(l => l.id)); setRes(null) }, [docId, fmt])
-  const run = async () => { setErr(''); try { const r = await api.parse(docId, sel); setRes(r); const c: any = {}; for (const l of sel) c[l] = await api.chunk(docId, l, cfg.chunker); setChunks(c) } catch (e: any) { setErr(e.message) } }
+  useEffect(() => { setSel(loaders.slice(0, 3).map(l => l.id)); setRes(null); setChunks({}) }, [docId, fmt])
+  const [busy, setBusy] = useState(false); const reqId = useRef(0)
+  const run = async () => {
+    if (!docId || !sel.length) return
+    const my = ++reqId.current; setErr(''); setBusy(true)
+    try {
+      const r = await api.parse(docId, sel); const c: any = {}
+      for (const l of sel) c[l] = await api.chunk(docId, l, cfg.chunker)
+      if (my === reqId.current) { setRes(r); setChunks(c) }   // ignore stale responses
+    } catch (e: any) { if (my === reqId.current) setErr(e.message) } finally { if (my === reqId.current) setBusy(false) }
+  }
+  // re-parse and re-chunk automatically whenever the document, loader selection or chunker settings change
+  const chunkerKey = JSON.stringify(cfg.chunker)
+  useEffect(() => { const t = setTimeout(run, 250); return () => clearTimeout(t) }, [docId, sel.join(','), chunkerKey])
   return (<div>
     <div className="card"><h3>Parser inspector — same content, different loaders</h3>
       <div className="row"><Select label="Document" v={docId} opts={docs.map(d => ({ value: d.doc_id, label: `${d.filename} (${d.format})` }))} on={setDocId} />
         <Field label="Loaders to compare (ctrl/cmd-click)"><select multiple size={Math.min(loaders.length, 5)} value={sel} onChange={e => setSel([...e.target.selectedOptions].map(o => o.value))}>{loaders.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}</select></Field>
-        <button className="btn primary" onClick={run}>Parse & chunk</button></div><Err e={err} />
-      <div className="tip">Chunking uses the sizes from the Chatbot tab (strategy {cfg.chunker.strategy}, size {cfg.chunker.size}, overlap {cfg.chunker.overlap}). Alternating shading shows chunk boundaries.</div></div>
+        <button className="btn primary" onClick={run} disabled={busy}>{busy ? 'Working…' : 'Parse & chunk'}</button></div><Err e={err} />
+      <div className="tip">Chunking uses the sizes from the Chatbot tab (strategy {cfg.chunker.strategy}, size {cfg.chunker.size}, overlap {cfg.chunker.overlap}). Alternating shading shows chunk boundaries. Results refresh automatically when you change the document, loaders or chunker settings.</div></div>
     {res && <><div className="grid g2">{res.results.map((r: any) => <div className="card" key={r.loader_id}>
       <h3>{r.loader_id} <span className="badge">{r.n_chars} chars</span> <span className="badge">{r.documents.length} docs</span> <span className="badge">{r.elapsed_ms} ms</span></h3>
       {r.warnings.map((w: string) => <Err key={w} e={w} />)}

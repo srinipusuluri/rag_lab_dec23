@@ -10,6 +10,7 @@ export const api = {
   health: () => j('/health'), models: () => j('/models'), catalog: () => j('/catalog'), documents: () => j('/documents'),
   upload: async (f: File) => { const fd = new FormData(); fd.append('file', f); const r = await fetch('/api/documents/upload', { method: 'POST', body: fd }); if (!r.ok) throw new Error(await r.text()); return r.json() },
   parse: (doc_id: string, loader_ids: string[]) => j('/parse', { doc_id, loader_ids }),
+  suggest: (doc_id: string, loader_id: string, chunker: Json) => j('/suggest', { doc_id, loader_id, chunker }),
   chunk: (doc_id: string, loader_id: string, chunker: Json) => j('/chunk', { doc_id, loader_id, chunker }),
   chat: (question: string, config: RagConfig) => j('/chat', { question, config }),
   compare: (question: string, base_config: RagConfig, path: string, values: Json[]) => j('/compare', { question, base_config, path, values }),

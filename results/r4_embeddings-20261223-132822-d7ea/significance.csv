@@ -1,0 +1,15 @@
+a,b,metric,n,delta,ci_lo,ci_hi,p,test,p_holm
+method=dense | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,hit@3,47,0.1276595744680851,0.0425531914893617,0.23404255319148937,0.03125,mcnemar,0.21875
+method=hybrid_rrf | embedding=lsa,method=dense | embedding=lsa,hit@3,47,0.02127659574468085,0.0,0.06382978723404255,1.0,mcnemar,1.0
+method=hybrid_rrf | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,hit@3,47,0.1276595744680851,0.0425531914893617,0.23404255319148937,0.03125,mcnemar,0.21875
+method=hybrid_weighted | embedding=lsa,method=dense | embedding=lsa,hit@3,47,0.02127659574468085,0.0,0.06382978723404255,1.0,mcnemar,1.0
+method=hybrid_weighted | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,hit@3,47,0.0851063829787234,0.02127659574468085,0.1702127659574468,0.125,mcnemar,0.5
+method=mmr | embedding=lsa,method=dense | embedding=lsa,hit@3,47,0.0,-0.0851063829787234,0.0851063829787234,1.0,mcnemar,1.0
+method=mmr | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,hit@3,47,0.10638297872340426,0.02127659574468085,0.19148936170212766,0.0625,mcnemar,0.3125
+method=dense | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,mrr,47,0.08611955420466058,-0.00797619047619047,0.1842021276595744,0.08318336332733453,permutation,0.2543491301739652
+method=hybrid_rrf | embedding=lsa,method=dense | embedding=lsa,mrr,47,0.051722391084093204,0.013330800405268491,0.1009800320837555,0.003799240151969606,permutation,0.022795440911817635
+method=hybrid_rrf | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,mrr,47,0.12725430597771023,0.04957024653833166,0.21323961499493413,0.003199360127974405,permutation,0.022395520895820836
+method=hybrid_weighted | embedding=lsa,method=dense | embedding=lsa,mrr,47,0.05213610266801757,-0.002948539344815937,0.11584072104018914,0.0635872825434913,permutation,0.2543491301739652
+method=hybrid_weighted | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,mrr,47,0.1075987841945289,0.03525751435325904,0.1881805133400878,0.00599880023995201,permutation,0.029994001199760048
+method=mmr | embedding=lsa,method=dense | embedding=lsa,mrr,47,-0.007446808510638297,-0.028708628841607565,0.011449257007767636,0.509498100379924,permutation,0.509498100379924
+method=mmr | embedding=ollama:nomic-embed-text:latest,method=dense | embedding=lsa,mrr,47,0.08257345491388045,-0.013545254981425187,0.18419706180344478,0.10477904419116177,permutation,0.2543491301739652

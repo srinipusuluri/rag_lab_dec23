@@ -1,0 +1,19 @@
+a,b,metric,n,delta,ci_lo,ci_hi,p,test,p_holm
+embedding=lsa | mmr_lambda=0.0,embedding=lsa | mmr_lambda=1.0,hit@3,47,-0.0851063829787234,-0.19148936170212766,0.0,0.21875,mcnemar,1.0
+embedding=lsa | mmr_lambda=0.25,embedding=lsa | mmr_lambda=1.0,hit@3,47,-0.10638297872340426,-0.2127659574468085,-0.02127659574468085,0.0625,mcnemar,0.5
+embedding=lsa | mmr_lambda=0.5,embedding=lsa | mmr_lambda=1.0,hit@3,47,-0.06382978723404255,-0.1702127659574468,0.02127659574468085,0.375,mcnemar,1.0
+embedding=lsa | mmr_lambda=0.75,embedding=lsa | mmr_lambda=1.0,hit@3,47,0.02127659574468085,-0.0425531914893617,0.0851063829787234,1.0,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.0,embedding=lsa | mmr_lambda=1.0,hit@3,47,-0.02127659574468085,-0.1276595744680851,0.0851063829787234,1.0,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.25,embedding=lsa | mmr_lambda=1.0,hit@3,47,0.02127659574468085,-0.06382978723404255,0.10638297872340426,1.0,mcnemar,1.0
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.5,embedding=lsa | mmr_lambda=1.0,hit@3,47,0.10638297872340426,0.02127659574468085,0.19148936170212766,0.0625,mcnemar,0.5
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.75,embedding=lsa | mmr_lambda=1.0,hit@3,47,0.10638297872340426,0.02127659574468085,0.19148936170212766,0.0625,mcnemar,0.5
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=1.0,embedding=lsa | mmr_lambda=1.0,hit@3,47,0.1276595744680851,0.0425531914893617,0.23404255319148937,0.03125,mcnemar,0.28125
+embedding=lsa | mmr_lambda=0.0,embedding=lsa | mmr_lambda=1.0,mrr,47,-0.03362039851401554,-0.06488538500506585,-0.006052642688281001,0.02659468106378724,permutation,0.21275744851029793
+embedding=lsa | mmr_lambda=0.25,embedding=lsa | mmr_lambda=1.0,mrr,47,-0.0350726106045255,-0.0633766041877744,-0.011514268828098648,0.007798440311937612,permutation,0.07018596280743851
+embedding=lsa | mmr_lambda=0.5,embedding=lsa | mmr_lambda=1.0,mrr,47,-0.015754812563323197,-0.03762284701114488,0.0032759202971968915,0.16416716656668667,permutation,0.6566686662667467
+embedding=lsa | mmr_lambda=0.75,embedding=lsa | mmr_lambda=1.0,mrr,47,-0.0018912529550827416,-0.02117527862208713,0.016279972982100616,0.8718256348730254,permutation,1.0
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.0,embedding=lsa | mmr_lambda=1.0,mrr,47,0.026190476190476198,-0.09276300236406619,0.13876984126984107,0.6506698660267947,permutation,1.0
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.25,embedding=lsa | mmr_lambda=1.0,mrr,47,0.05023640661938533,-0.054981847348868636,0.15742147922998975,0.3453309338132374,permutation,1.0
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.5,embedding=lsa | mmr_lambda=1.0,mrr,47,0.07784532252617359,-0.018070753123944617,0.17734380276933462,0.1227754449110178,permutation,0.613877224555089
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=0.75,embedding=lsa | mmr_lambda=1.0,mrr,47,0.08789260385005067,-0.005994596420128334,0.18774442755825727,0.08038392321535692,permutation,0.5626874625074985
+embedding=ollama:nomic-embed-text:latest | mmr_lambda=1.0,embedding=lsa | mmr_lambda=1.0,mrr,47,0.08611955420466058,-0.00797619047619047,0.1842021276595744,0.08318336332733453,permutation,0.5626874625074985

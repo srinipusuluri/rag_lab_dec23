@@ -4,10 +4,10 @@ import Chat from './tabs/Chat'
 import Memory from './tabs/Memory'
 import Evals from './tabs/Evals'
 
-const TABS = ['💬  Chatbot & Hyperparameters', '🧠  Memory', '📊  Evals', '🏗  Architecture', '🧩  Code', '📦  Product', '📖  What is RAG', '📄  Whitepaper (real data)', '📄  Whitepaper (demo)'] as const
+const TABS = ['💬  Chatbot & Hyperparameters', '🧠  Memory', '📊  Evals', '🏗  Architecture', '🧩  Code', '📦  Product', '📖  What is RAG', '📄  Whitepaper'] as const
 const DOCS: Record<number, { file: string; title: string }[]> = {
   3: [{ file: 'arch.html', title: 'Architecture' }], 4: [{ file: 'code.html', title: 'Code walkthrough' }], 5: [{ file: 'product.html', title: 'Product' }],
-  6: [{ file: 'what-is-rag.html', title: 'What is RAG' }], 7: [{ file: 'whitepaper_real.html', title: 'Whitepaper — real report + Ollama' }], 8: [{ file: 'whitepaper.html', title: 'Whitepaper — demo handbook' }],
+  6: [{ file: 'what-is-rag.html', title: 'What is RAG' }], 7: [{ file: 'whitepaper.html', title: 'Whitepaper — real report + local LLMs' }],
 }
 function DocFrame({ items, active }: { items: { file: string; title: string }[]; active: boolean }) {
   const [i, setI] = useState(0); const [seen, setSeen] = useState(false)

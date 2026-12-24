@@ -1,0 +1,5 @@
+a,b,metric,n,delta,ci_lo,ci_hi,p,test,p_holm
+llm=ollama:llama3.1:8b | top_p=0.3,llm=ollama:llama3.1:8b | top_p=1.0,contains,47,0.0,-0.0851063829787234,0.0851063829787234,1.0,mcnemar,1.0
+llm=ollama:llama3.1:8b | top_p=0.7,llm=ollama:llama3.1:8b | top_p=1.0,contains,47,0.0,-0.06382978723404255,0.06382978723404255,1.0,mcnemar,1.0
+llm=ollama:llama3.1:8b | top_p=0.3,llm=ollama:llama3.1:8b | top_p=1.0,f1,47,0.030517147915870003,-0.048358760566223846,0.11535173124528238,0.47290541891621674,permutation,0.47290541891621674
+llm=ollama:llama3.1:8b | top_p=0.7,llm=ollama:llama3.1:8b | top_p=1.0,f1,47,-0.05031763045246324,-0.11908492628221065,0.01806739676215695,0.17476504699060189,permutation,0.34953009398120377

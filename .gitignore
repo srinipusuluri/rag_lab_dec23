@@ -35,3 +35,7 @@ data/uploads/
 # stale / scratch results
 results_stale_before_review/
 results/custom-*
+
+# developer-only runs on the fictional sample handbook (not part of the published results)
+results/e*/
+results/memory-*/
