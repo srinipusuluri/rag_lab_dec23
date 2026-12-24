@@ -1,10 +1,78 @@
-# RAG Lab
+# RAG Lab — how RAG hyperparameters change document-search quality
 
-A local workbench for studying how each choice in a Retrieval-Augmented Generation (RAG) pipeline changes the answer: **document parser → chunking → retrieval method → embedding model → LLM and sampling settings**. It has a Python (FastAPI) backend, a TypeScript (React + Vite) UI, LangGraph memory demos, and an evaluation harness that produces tables, graphs and a whitepaper.
+**Aim.** Retrieval-Augmented Generation (RAG) pipelines have many settings — PDF parser, chunk size and overlap, chunking strategy, retrieval method, embedding model, number of chunks, LLM, temperature, top-p, top-k, query rewriting, reranking — and most tutorials pick them by habit. This project **measures** what each one does to *document-search quality* (does the right passage come back?) and *answer quality* (does the model answer correctly from it?), on a **real 60-page public report** with **real local LLMs**, with confidence intervals and significance tests so that noise is not mistaken for effects.
 
-It runs fully offline by default (BM25, TF-IDF, LSA and an extractive "mock" generator). Local LLMs via **Ollama**, and hosted models via **Anthropic** or **Hugging Face**, are optional.
+It is two things in one repo:
+1. **An interactive lab** (FastAPI + React/TypeScript) where you change every knob and see retrieved chunks, highlighted matched words, score breakdowns, sampling traces and token probabilities. LangGraph memory demos are included.
+2. **A reproducible study** (14 experiments, R1–R14) whose numbers feed a whitepaper.
+
+## 📄 Read the documents
+
+GitHub shows `.html` files as source, so the links below open them rendered through [htmlpreview.github.io](https://htmlpreview.github.io/) (a third-party viewer; large pages can take a few seconds). The second link on each row is the raw file in the repo.
+
+| Document | View rendered | In the repo |
+|---|---|---|
+| **Whitepaper** — hyperparameter study, conclusions, recommended settings, appendices (advanced RAG, glossary) | [open](https://htmlpreview.github.io/?https://github.com/srinipusuluri/rag_lab_dec23/blob/main/whitepaper.html) | [whitepaper.html](whitepaper.html) · [PDF](whitepaper.pdf) |
+| **What is RAG?** — how it works, with the pipeline diagram | [open](https://htmlpreview.github.io/?https://github.com/srinipusuluri/rag_lab_dec23/blob/main/what-is-rag.html) | [what-is-rag.html](what-is-rag.html) |
+| **Architecture** — components and data flow | [open](https://htmlpreview.github.io/?https://github.com/srinipusuluri/rag_lab_dec23/blob/main/arch.html) | [arch.html](arch.html) |
+| **Code guide** — modules, files, algorithms | [open](https://htmlpreview.github.io/?https://github.com/srinipusuluri/rag_lab_dec23/blob/main/code.html) | [code.html](code.html) |
+| **Product overview** | [open](https://htmlpreview.github.io/?https://github.com/srinipusuluri/rag_lab_dec23/blob/main/product.html) | [product.html](product.html) |
+
+The same pages are inside the app (tabs *Architecture, Code, Product, What is RAG, Whitepaper*). If you enable GitHub Pages for this repo (Settings → Pages → branch `main`, folder `/`), they will also be available at `https://srinipusuluri.github.io/rag_lab_dec23/<file>.html`.
+
+## 🔬 What the study found (real report, local models)
+
+Corpus: *AI Index Report 2026*, chapter 4 (Stanford HAI). 53 questions (47 answerable, 6 unanswerable). Models: llama3.2:3b, llama3.1:8b, qwen3:8b via Ollama; embeddings: offline LSA vs `nomic-embed-text`. "Significant" = Holm-adjusted p &lt; 0.05 against the experiment's baseline. Of 226 comparisons, 46 were significant — **most knobs are indistinguishable from noise at this sample size**.
+
+| Rank | Hyperparameter | What happened | Evidence |
+|---|---|---|---|
+| 1 | **Chunk size** | MRR ≈ 0.3 at 100 chars → 0.49 at 200 → 0.71–0.78 at 400 → 0.83–0.88 at 800–1600. With an LLM, 500-char chunks answered 0.77 correctly at k=3 vs 0.45 for 200-char chunks. | significant |
+| 2 | **Embedding model** | nomic-embed-text over offline LSA: dense MRR 0.73→0.82, hybrid 0.78→0.86. | significant (retrieval) |
+| 3 | **LLM** | qwen3:8b most accurate (up to 0.91 contains); llama3.1:8b gives the tightest answers (best F1). | F1 differences significant |
+| 4 | **Top-k chunks** | More context rescued small chunks (accuracy 0.32→0.60 as k 1→8 at 200 chars). | suggestive |
+| 5 | **Temperature** | Flat from 0 to 1.0; degrades at 1.5 for the llamas. | only llama3.1 T=1.5 significant |
+| 6 | **Retrieval method** | MRR 0.73–0.80 across ten methods; parent-document (hierarchical) had the best hit@3 (0.96). | not significant offline |
+| 7 | Parser, chunk strategy, overlap, top-p, sampling top-k, hybrid α, MMR λ | No reliable effect. | none significant |
+| 8 | **Query rewriter / HyDE / feature reranker** | With local LLMs these *lowered* MRR by 0.11–0.14; an LLM reranker was neutral. | drops significant |
+
+**Recommended starting point for numeric fact lookup:** 500–800 character chunks, hybrid (RRF) retrieval with a neural embedding, k = 3–5, temperature 0–0.3, defaults for top-p/top-k. The whitepaper gives settings for other use cases (long answers, exact-term lookup, low latency, highest accuracy, …) and a tuning order. These are findings from one corpus and a small AI-written question set — re-run the sweeps on your own documents.
+
+<p align="center">
+<img src="results/r2a_chunk_size-20261223-132748-1c86/figs/metrics.png" alt="Chunk size × overlap: hit@3, F1, contains with bootstrap CIs" width="100%"><br>
+<sub>R2a — chunk size × overlap (hit@3, contains, F1 with 95% bootstrap CIs)</sub>
+</p>
+<p align="center">
+<img src="results/r4_embeddings-20261223-132822-d7ea/figs/metrics.png" alt="Embedding model comparison" width="100%"><br>
+<sub>R4 — LSA vs nomic-embed-text across retrieval methods</sub>
+</p>
+<p align="center">
+<img src="results/r5_temperature-20261223-144802-56ba/figs/metrics.png" alt="Temperature by LLM" width="100%"><br>
+<sub>R5 — temperature × LLM</sub>
+</p>
+
+### The 14 experiments
+
+| ID | Question studied |
+|---|---|
+| R1 | Which PDF parser (pypdf page/layout, pdfminer, pdfplumber)? |
+| R2a / R2b | Chunk size × overlap; chunking strategy (fixed, recursive, sentence, semantic) |
+| R3 | Ten retrieval methods (BM25, TF-IDF, dense, hybrid RRF/weighted, hierarchical, MMR, multi-query, rerank, HyDE) |
+| R4 | Offline LSA vs neural embedding |
+| R5 / R6 | Temperature × LLM; top-p × top-k |
+| R7 | Chunk size × k with a real LLM |
+| R8 | LLM × embedding combinations |
+| R9 / R10 | Top-p and top-k on their own |
+| R11 / R12 | Hybrid weight α; MMR λ |
+| R13 / R14 | Query rewriter and reranker, with vs without (offline and LLM versions) |
+
+Each run folder under [`results/`](results/) holds `summary.csv`, `per_question.csv`, `significance.csv`, `manifest.json` and a figure.
+
+### Metrics in one line each
+**hit@k** – a correct chunk is among the top k · **MRR** – 1 ÷ rank of the first correct chunk · **contains** – the answer includes the gold string · **F1** – token overlap with the gold answer · **CI** – bootstrap 95% interval over questions · **Holm** – multiple-comparison correction. Full glossary: Appendix C of the whitepaper.
 
 ## Quick start
+
+The app runs fully offline by default (BM25, TF-IDF, LSA and an extractive "mock" generator). Local LLMs via **Ollama**, and hosted models via **Anthropic** or **Hugging Face**, are optional.
 
 ```bash
 make setup     # venv, pip, npm ci, generate the six sample document formats
@@ -68,10 +136,6 @@ data/               sample handbook (+ generated formats), gold sets, uploads
 results/            real-data experiment outputs (CSV, manifests); E-series and scratch outputs are git-ignored
 scripts/            dev server, format generator, gold-set builder, paper builders
 ```
-
-## Documents
-
-[what-is-rag.html](what-is-rag.html) · [arch.html](arch.html) · [code.html](code.html) · [product.html](product.html) · [whitepaper.html](whitepaper.html) · [whitepaper.pdf](whitepaper.pdf) (real report + local LLMs)
 
 ## Security notes
 
